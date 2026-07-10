@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KasirSembako">
+        <activity
+            android:name=".DetailTransactionActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DetailBarangActivity"
+            android:exported="false" />
+        <activity
+            android:name=".BackupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".RiwayatActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddStockPurchaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".KeuanganActivity"
+            android:exported="false" />
+        <activity
+            android:name=".HutangActivity"
+            android:exported="false" />
+        <activity
+            android:name=".StockPurchaseActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SupplierActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddEditSupplierActivity"
+            android:exported="false" />
+        <activity
+            android:name=".KasirActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddEditBarangActivity"
+            android:exported="false" />
+        <activity
+            android:name=".BarangActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
