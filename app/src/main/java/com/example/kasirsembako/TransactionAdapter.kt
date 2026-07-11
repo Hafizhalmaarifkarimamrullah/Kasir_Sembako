@@ -9,41 +9,38 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class TransactionAdapter(
-    private val transactions: List<Transaction>,
-    private val onItemClick: (Transaction) -> Unit
-) : RecyclerView.Adapter<TransactionAdapter.TransactionViewHolder>() {
+    private val items: MutableList<TransactionEntity>,
+    private val onItemClick: (Long) -> Unit
+) : RecyclerView.Adapter<TransactionAdapter.VH>() {
 
-    class TransactionViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        val tvTransactionCode: TextView = view.findViewById(R.id.tvPurchaseCode)
-        val tvTransactionDate: TextView = view.findViewById(R.id.tvPurchaseDate)
-        val tvTotalAmount: TextView = view.findViewById(R.id.tvTotalAmount)
-        val tvStatus: TextView = view.findViewById(R.id.tvSupplierName) // Reusing field for status
+    class VH(view: View) : RecyclerView.ViewHolder(view) {
+        val tvTrxTitle: TextView = view.findViewById(R.id.tvTrxTitle)
+        val tvTrxMeta: TextView = view.findViewById(R.id.tvTrxMeta)
     }
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TransactionViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_stock_purchase, parent, false)
-        return TransactionViewHolder(view)
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
+        val v = LayoutInflater.from(parent.context).inflate(R.layout.item_transaction, parent, false)
+        return VH(v)
     }
 
-    override fun onBindViewHolder(holder: TransactionViewHolder, position: Int) {
-        val transaction = transactions[position]
-        holder.tvTransactionCode.text = transaction.transactionCode
-        holder.tvTransactionDate.text = transaction.date
-        
+    override fun onBindViewHolder(holder: VH, position: Int) {
+        val trx = items[position]
+        val code = "TRX-${trx.id}"
+        holder.tvTrxTitle.text = code
+
         val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
-        holder.tvTotalAmount.text = formatter.format(transaction.totalAmount)
+        val dateStr = java.text.SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()).format(java.util.Date(trx.date))
+        val meta = "$dateStr — ${if (trx.payment >= trx.total) "Tunai" else "Hutang"} — ${formatter.format(trx.total)}"
+        holder.tvTrxMeta.text = meta
 
-        if (transaction.isVoided) {
-            holder.tvStatus.text = "DIBATALKAN (VOID)"
-            holder.tvStatus.setTextColor(holder.itemView.context.getColor(android.R.color.holo_red_dark))
-        } else {
-            holder.tvStatus.text = "Pembayaran: ${transaction.paymentType}"
-            holder.tvStatus.setTextColor(holder.itemView.context.getColor(android.R.color.darker_gray))
-        }
-
-        holder.itemView.setOnClickListener { onItemClick(transaction) }
+        holder.itemView.setOnClickListener { onItemClick(trx.id) }
     }
 
-    override fun getItemCount() = transactions.size
+    override fun getItemCount(): Int = items.size
+
+    fun update(list: List<TransactionEntity>) {
+        items.clear()
+        items.addAll(list)
+        notifyDataSetChanged()
+    }
 }

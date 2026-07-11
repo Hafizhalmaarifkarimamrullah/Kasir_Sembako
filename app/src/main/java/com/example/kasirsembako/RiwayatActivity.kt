@@ -17,7 +17,7 @@ class RiwayatActivity : AppCompatActivity() {
     private lateinit var edtSearchTrx: TextInputEditText
     private lateinit var btnFilterDate: MaterialButton
     private lateinit var adapter: TransactionAdapter
-    private val allTransactions = mutableListOf<Transaction>()
+    private lateinit var viewModel: TransactionViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,16 +27,23 @@ class RiwayatActivity : AppCompatActivity() {
         edtSearchTrx = findViewById(R.id.edtSearchTrx)
         btnFilterDate = findViewById(R.id.btnFilterDate)
 
+        viewModel = androidx.lifecycle.ViewModelProvider(this).get(TransactionViewModel::class.java)
+
         setupRecyclerView()
         setupListeners()
-        loadDummyData()
+
+        viewModel.transactions.observe(this) { list ->
+            adapter.update(list)
+        }
+
+        viewModel.loadTransactions()
     }
 
     private fun setupRecyclerView() {
-        adapter = TransactionAdapter(allTransactions) { transaction ->
+        adapter = TransactionAdapter(mutableListOf()) { trxId ->
             // Buka Detail Transaksi
             val intent = Intent(this, DetailTransactionActivity::class.java)
-            intent.putExtra("TRX_CODE", transaction.transactionCode)
+            intent.putExtra("TRX_ID", trxId)
             startActivity(intent)
         }
         rvRiwayat.layoutManager = LinearLayoutManager(this)
@@ -61,9 +68,12 @@ class RiwayatActivity : AppCompatActivity() {
     }
 
     private fun loadDummyData() {
-        allTransactions.add(Transaction(1, "TRX-20260708-001", "08 Juli 2026 14:30", 187000.0, "Tunai", "Admin"))
-        allTransactions.add(Transaction(2, "TRX-20260708-002", "08 Juli 2026 15:15", 45000.0, "Hutang", "Admin", true))
-        allTransactions.add(Transaction(3, "TRX-20260708-003", "08 Juli 2026 16:00", 125000.0, "Tunai", "Admin"))
-        adapter.notifyDataSetChanged()
+        // Create a few sample TransactionEntity entries for UI preview
+        val now = System.currentTimeMillis()
+        val list = mutableListOf<TransactionEntity>()
+        list.add(TransactionEntity(1L, now - 86_400_000L, 187000.0, 187000.0, 0.0))
+        list.add(TransactionEntity(2L, now - 43_200_000L, 45000.0, 0.0, 0.0))
+        list.add(TransactionEntity(3L, now - 3_600_000L, 125000.0, 125000.0, 0.0))
+        adapter.update(list)
     }
 }

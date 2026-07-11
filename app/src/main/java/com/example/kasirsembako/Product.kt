@@ -1,7 +1,11 @@
 package com.example.kasirsembako
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "products")
 data class Product(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val productCode: String,
     val name: String,
     val imagePath: String? = null, // Path ke foto produk

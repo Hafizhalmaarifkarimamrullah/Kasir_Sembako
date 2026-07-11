@@ -10,7 +10,7 @@ import java.text.NumberFormat
 import java.util.Locale
 
 class ProductAdapter(
-    private val products: List<Product>,
+    private val products: MutableList<Product>,
     private val onItemClick: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
 
@@ -60,4 +60,23 @@ class ProductAdapter(
     }
 
     override fun getItemCount() = products.size
+
+    fun updateList(newList: List<Product>) {
+        products.clear()
+        products.addAll(newList)
+        notifyDataSetChanged()
+    }
+
+    fun getItem(position: Int): Product = products[position]
+
+    fun removeAt(position: Int): Product {
+        val removed = products.removeAt(position)
+        notifyItemRemoved(position)
+        return removed
+    }
+
+    fun addAt(position: Int, product: Product) {
+        products.add(position, product)
+        notifyItemInserted(position)
+    }
 }

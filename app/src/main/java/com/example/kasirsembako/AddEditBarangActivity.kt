@@ -10,7 +10,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.text.NumberFormat
@@ -29,12 +31,36 @@ class AddEditBarangActivity : AppCompatActivity() {
     private lateinit var cardPhoto: MaterialCardView
     private lateinit var ivProductPreview: ImageView
 
+    private var editingProductId: Int? = null
+    private lateinit var viewModel: ProductViewModel
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_barang)
 
+        viewModel = ViewModelProvider(this).get(ProductViewModel::class.java)
+
         initViews()
         setupListeners()
+
+        val id = intent.getIntExtra("PRODUCT_ID", -1)
+        if (id != -1) {
+            editingProductId = id
+            viewModel.getProductById(id) { p ->
+                runOnUiThread {
+                    p?.let { product ->
+                        edtProductCode.setText(product.productCode)
+                        edtProductName.setText(product.name)
+                        edtStock.setText(product.stock.toString())
+                        edtUnit.setText(product.unit)
+                        edtCostPrice.setText(product.costPrice.toString())
+                        edtSellingPrice.setText(product.sellingPrice.toString())
+                        updateTitleForEdit()
+                        calculateProfit()
+                    }
+                }
+            }
+        }
     }
 
     private fun initViews() {
@@ -69,16 +95,60 @@ class AddEditBarangActivity : AppCompatActivity() {
 
         btnSave.setOnClickListener {
             if (validateInput()) {
-                // Simulasi Loading & Simpan
                 btnSave.isEnabled = false
                 btnSave.text = "Menyimpan..."
-                
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    Toast.makeText(this, "Barang berhasil disimpan", Toast.LENGTH_SHORT).show()
-                    finish()
-                }, 1000)
+
+                val code = edtProductCode.text.toString().trim()
+                val name = edtProductName.text.toString().trim()
+                val stock = edtStock.text.toString().toIntOrNull() ?: 0
+                val unit = edtUnit.text.toString().trim().ifEmpty { "Pcs" }
+                val cost = edtCostPrice.text.toString().toDoubleOrNull() ?: 0.0
+                val selling = edtSellingPrice.text.toString().toDoubleOrNull() ?: 0.0
+
+                val product = Product(
+                    id = editingProductId ?: 0,
+                    productCode = code,
+                    name = name,
+                    imagePath = null,
+                    stock = stock,
+                    unit = unit,
+                    costPrice = cost,
+                    sellingPrice = selling,
+                    isDeleted = false
+                )
+
+                if (editingProductId != null) {
+                    viewModel.updateProduct(product) {
+                        val root = findViewById<android.view.View>(android.R.id.content)
+                        val sb = Snackbar.make(root, "Barang diperbarui", Snackbar.LENGTH_SHORT)
+                        sb.addCallback(object : Snackbar.Callback() {
+                            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                                super.onDismissed(transientBottomBar, event)
+                                finish()
+                            }
+                        })
+                        sb.show()
+                    }
+                } else {
+                    viewModel.addProduct(product) { newId ->
+                        val root = findViewById<android.view.View>(android.R.id.content)
+                        val sb = Snackbar.make(root, "Barang disimpan (id=$newId)", Snackbar.LENGTH_SHORT)
+                        sb.addCallback(object : Snackbar.Callback() {
+                            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                                super.onDismissed(transientBottomBar, event)
+                                finish()
+                            }
+                        })
+                        sb.show()
+                    }
+                }
             }
         }
+    }
+
+    private fun updateTitleForEdit() {
+        findViewById<TextView>(R.id.tvTitle).text = "Edit Barang"
+        btnSave.text = "Perbarui"
     }
 
     private fun calculateProfit() {
@@ -88,7 +158,7 @@ class AddEditBarangActivity : AppCompatActivity() {
 
         val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
         tvProfit.text = formatter.format(profit)
-        
+
         if (profit < 0) {
             tvProfit.setTextColor(getColor(android.R.color.holo_red_dark))
         } else {
@@ -98,7 +168,7 @@ class AddEditBarangActivity : AppCompatActivity() {
 
     private fun validateInput(): Boolean {
         var isValid = true
-        
+
         if (edtProductName.text.isNullOrBlank()) {
             (edtProductName.parent.parent as TextInputLayout).error = "Nama barang wajib diisi"
             isValid = false

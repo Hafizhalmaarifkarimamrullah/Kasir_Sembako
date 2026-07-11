@@ -2,16 +2,15 @@ package com.example.kasirsembako
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class StockPurchaseActivity : AppCompatActivity() {
 
     private lateinit var rvStockPurchase: RecyclerView
-    private lateinit var fabAddPurchase: ExtendedFloatingActionButton
+    private lateinit var fabAddPurchase: FloatingActionButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

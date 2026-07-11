@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Brand colors -->
+    <color name="primary">#0B6E4F</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="primaryVariant">#08593E</color>
+    <color name="secondary">#0284C7</color>
+    <color name="onSecondary">#FFFFFF</color>
+
+    <!-- Surface / background -->
+    <color name="background">#F8FAFC</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="onSurface">#1E293B</color>
+
+    <!-- Alerts / accents -->
+    <color name="error">#DC2626</color>
+    <color name="success">#16A34A</color>
+
+    <!-- Utility colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="muted">#94A3B8</color>
 </resources>

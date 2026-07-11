@@ -56,4 +56,10 @@ class CartAdapter(
     }
 
     override fun getItemCount() = items.size
+
+    fun update(newItems: List<CartItem>) {
+        items.clear()
+        items.addAll(newItems)
+        notifyDataSetChanged()
+    }
 }

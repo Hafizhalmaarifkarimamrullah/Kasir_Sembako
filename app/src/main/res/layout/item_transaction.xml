@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/tvTrxTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="TRX-000"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="@color/onSurface" />
+
+    <TextView
+        android:id="@+id/tvTrxMeta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="08 Jul 2026 — Tunai — Rp 0"
+        android:textSize="14sp"
+        android:textColor="@color/muted"
+        android:layout_marginTop="4dp" />
+
+</LinearLayout>
