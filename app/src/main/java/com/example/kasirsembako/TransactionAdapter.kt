@@ -1,5 +1,6 @@
 package com.example.kasirsembako
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,13 +26,32 @@ class TransactionAdapter(
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val trx = items[position]
-        val code = "TRX-${trx.id}"
-        holder.tvTrxTitle.text = code
+        
+        holder.tvTrxTitle.text = if (trx.transactionCode.isNotEmpty()) trx.transactionCode else "TRX-${trx.id}"
 
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         val dateStr = java.text.SimpleDateFormat("dd MMM yyyy HH:mm", Locale.getDefault()).format(java.util.Date(trx.date))
-        val meta = "$dateStr — ${if (trx.payment >= trx.total) "Tunai" else "Hutang"} — ${formatter.format(trx.total)}"
+        
+        // Status Lunas/Hutang/Dibatalkan
+        val status = if (trx.isVoided) {
+            "DIBATALKAN"
+        } else if (trx.payment >= trx.total) {
+            "Lunas"
+        } else {
+            "Hutang"
+        }
+        
+        val meta = "$dateStr — $status — ${formatter.format(trx.total)}"
         holder.tvTrxMeta.text = meta
+
+        // Beri warna merah jika dibatalkan
+        if (trx.isVoided) {
+            holder.tvTrxTitle.setTextColor(Color.RED)
+            holder.tvTrxMeta.setTextColor(Color.RED)
+        } else {
+            holder.tvTrxTitle.setTextColor(Color.parseColor("#1E293B")) // default dark
+            holder.tvTrxMeta.setTextColor(Color.parseColor("#64748B")) // default slate
+        }
 
         holder.itemView.setOnClickListener { onItemClick(trx.id) }
     }

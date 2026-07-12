@@ -1,29 +1,60 @@
 package com.example.kasirsembako
 
+import androidx.room.withTransaction
+
 class TransactionRepository(private val db: AppDatabase) {
 
     private val productRepo = ProductRepository(db)
 
     suspend fun saveTransactionWithItems(transaction: TransactionEntity, items: List<TransactionItem>): Long {
-        // Validate stock before saving
-        for (item in items) {
-            val product = db.productDao().getById(item.productId)
-            if (product == null || product.stock < item.qty) {
-                throw IllegalArgumentException("Stok tidak cukup untuk produk ${item.productId}: dibutuhkan ${item.qty}, tersedia ${product?.stock ?: 0}")
+        return db.withTransaction {
+            // Validate stock before saving
+            for (item in items) {
+                val product = db.productDao().getById(item.productId)
+                if (product == null || product.stock < item.qty) {
+                    throw IllegalArgumentException("Stok tidak cukup untuk produk ${item.productId}")
+                }
+            }
+
+            // Save transaction
+            val txId = db.transactionDao().insert(transaction)
+            val itemsToInsert = items.map { it.copy(transactionId = txId) }
+            if (itemsToInsert.isNotEmpty()) db.transactionItemDao().insertAll(itemsToInsert)
+
+            // Reduce stock
+            for (item in items) {
+                val product = db.productDao().getById(item.productId)
+                product?.let {
+                    db.productDao().update(it.copy(stock = it.stock - item.qty))
+                }
+            }
+            txId
+        }
+    }
+
+    suspend fun voidTransaction(transactionId: Long) {
+        db.withTransaction {
+            val transactionWithItems = db.transactionDao().getTransactionWithItems(transactionId)
+                ?: throw IllegalArgumentException("Transaksi tidak ditemukan")
+
+            if (transactionWithItems.transaction.isVoided) {
+                throw IllegalStateException("Transaksi sudah dibatalkan sebelumnya")
+            }
+
+            // 1. Mark transaction as voided
+            db.transactionDao().update(transactionWithItems.transaction.copy(
+                isVoided = true,
+                voidedAt = System.currentTimeMillis()
+            ))
+
+            // 2. Restore Stock
+            for (item in transactionWithItems.items) {
+                val product = db.productDao().getById(item.productId)
+                product?.let {
+                    db.productDao().update(it.copy(stock = it.stock + item.qty))
+                }
             }
         }
-
-        // Save transaction
-        val txId = db.transactionDao().insert(transaction)
-        val itemsToInsert = items.map { it.copy(transactionId = txId) }
-        if (itemsToInsert.isNotEmpty()) db.transactionItemDao().insertAll(itemsToInsert)
-
-        // Reduce stock for each item
-        for (item in items) {
-            productRepo.reduceStock(item.productId, item.qty)
-        }
-
-        return txId
     }
 
     suspend fun getAll(): List<TransactionEntity> = db.transactionDao().getAll()

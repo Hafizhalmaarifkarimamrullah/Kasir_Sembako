@@ -28,8 +28,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@android:drawable/ic_menu_gallery"
-                app:tint="#CBD5E0" />
+                android:src="@android:drawable/ic_menu_gallery" />
         </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout

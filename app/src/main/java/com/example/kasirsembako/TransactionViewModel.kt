@@ -21,4 +21,16 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
     suspend fun getTransactionWithItems(id: Long): TransactionWithItems? {
         return repo.getTransactionWithItems(id)
     }
+
+    fun voidTransaction(id: Long, onComplete: (Result<Unit>) -> Unit) {
+        viewModelScope.launch {
+            try {
+                repo.voidTransaction(id)
+                loadTransactions()
+                onComplete(Result.success(Unit))
+            } catch (e: Exception) {
+                onComplete(Result.failure(e))
+            }
+        }
+    }
 }

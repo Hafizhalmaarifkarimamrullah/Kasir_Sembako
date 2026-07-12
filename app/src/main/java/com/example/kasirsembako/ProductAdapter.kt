@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -38,22 +39,29 @@ class ProductAdapter(
         // Simuasi Kategori
         holder.tvCategory.text = "Sembako"
 
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         holder.tvHargaJual.text = formatter.format(product.sellingPrice)
 
         // Indikator Stok Menipis
         if (product.stock <= 5) {
             holder.tvStok.setTextColor(holder.itemView.context.getColor(android.R.color.holo_red_dark))
-            holder.tvStok.setBackgroundColor(holder.itemView.context.getColor(android.R.color.white)) // Or some alert color
         } else {
             holder.tvStok.setTextColor(holder.itemView.context.getColor(android.R.color.darker_gray))
         }
 
-        if (product.imagePath != null) {
-            holder.ivProduct.clearColorFilter()
-        } else {
-            holder.ivProduct.setImageResource(android.R.drawable.ic_menu_gallery)
+        // Load Gambar dengan Glide
+        Glide.with(holder.itemView.context)
+            .load(product.imagePath)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_report_image)
+            .centerCrop()
+            .into(holder.ivProduct)
+        
+        // Hapus color filter jika ada gambar, berikan jika tidak ada
+        if (product.imagePath.isNullOrEmpty()) {
             holder.ivProduct.setColorFilter(holder.itemView.context.getColor(android.R.color.darker_gray))
+        } else {
+            holder.ivProduct.clearColorFilter()
         }
 
         holder.itemView.setOnClickListener { onItemClick(product) }

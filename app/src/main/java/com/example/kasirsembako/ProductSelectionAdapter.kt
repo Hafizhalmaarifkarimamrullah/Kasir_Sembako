@@ -3,9 +3,10 @@ package com.example.kasirsembako
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -15,9 +16,11 @@ class ProductSelectionAdapter(
 ) : RecyclerView.Adapter<ProductSelectionAdapter.VH>() {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {
+        val ivProduct: ImageView = view.findViewById(R.id.ivProduct)
         val tvProductName: TextView = view.findViewById(R.id.tvProductName)
         val tvProductPrice: TextView = view.findViewById(R.id.tvProductPrice)
-        val btnAddToCart: Button = view.findViewById(R.id.btnAddToCart)
+        val tvProductStock: TextView = view.findViewById(R.id.tvProductStock)
+        val btnAddToCart: View = view.findViewById(R.id.btnAddToCart)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -29,10 +32,18 @@ class ProductSelectionAdapter(
         val product = products[position]
         holder.tvProductName.text = product.name
         
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         holder.tvProductPrice.text = formatter.format(product.sellingPrice)
+        holder.tvProductStock.text = "Stok: ${product.stock}"
+
+        Glide.with(holder.itemView.context)
+            .load(product.imagePath)
+            .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(android.R.drawable.ic_menu_report_image)
+            .into(holder.ivProduct)
         
         holder.btnAddToCart.setOnClickListener { onAddClick(product) }
+        holder.itemView.setOnClickListener { onAddClick(product) }
     }
 
     override fun getItemCount(): Int = products.size

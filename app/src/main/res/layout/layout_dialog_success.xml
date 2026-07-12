@@ -24,11 +24,22 @@
         android:textColor="#1E293B" />
 
     <TextView
+        android:id="@+id/tvTransactionCode"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="No. TRX-20240101"
+        android:textColor="#64748B"
+        android:textSize="14sp"
+        android:layout_marginTop="4dp" />
+
+    <TextView
         android:id="@+id/tvChangeInfo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Kembalian: Rp 5.000"
-        android:textColor="#64748B"
+        android:textColor="#16A34A"
+        android:textStyle="bold"
+        android:textSize="18sp"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="24dp" />
 

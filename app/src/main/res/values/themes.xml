@@ -14,9 +14,14 @@
         <!-- Window background -->
         <item name="android:windowBackground">@color/background</item>
 
-        <!-- Improve default material shape and elevation for cleaner cards/buttons -->
         <item name="materialCardViewStyle">@style/Widget.MaterialComponents.CardView</item>
     </style>
 
     <style name="Theme.KasirSembako" parent="Base.Theme.KasirSembako" />
+
+    <!-- Perbaikan Style Rounded Image -->
+    <style name="ShapeAppearance_App_Rounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">8dp</item>
+    </style>
 </resources>

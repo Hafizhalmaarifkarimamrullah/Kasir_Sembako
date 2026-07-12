@@ -7,6 +7,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -38,9 +39,20 @@ class CartAdapter(
         holder.tvProductName.text = item.productName
         holder.tvQty.text = item.qty.toString()
         
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         holder.tvPriceInfo.text = formatter.format(item.sellingPrice)
         holder.tvSubtotal.text = formatter.format(item.subtotal)
+
+        // Point 3: Tampilkan Foto Produk menggunakan Glide
+        if (!item.imagePath.isNullOrEmpty()) {
+            Glide.with(holder.itemView.context)
+                .load(item.imagePath)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(holder.ivProductCart)
+        } else {
+            holder.ivProductCart.setImageResource(android.R.drawable.ic_menu_gallery)
+        }
 
         holder.btnPlus.setOnClickListener {
             onQtyChanged(position, item.qty + 1)

@@ -51,10 +51,12 @@ class ProductSelectionDialog(private val onProductAdd: (CartItem) -> Unit) : Bot
                 if (qty > 0) {
                     val cartItem = CartItem(
                         productId = product.id,
+                        productCode = product.productCode,
                         productName = product.name,
-                        imagePath = null,
+                        imagePath = product.imagePath,
                         qty = qty,
                         sellingPrice = product.sellingPrice,
+                        costPrice = product.costPrice,
                         subtotal = qty * product.sellingPrice
                     )
                     onProductAdd(cartItem)

@@ -10,7 +10,14 @@ class ProductRepository(private val db: AppDatabase) {
 
     suspend fun update(product: Product) = db.productDao().update(product)
 
-    suspend fun delete(product: Product) = db.productDao().delete(product)
+    // Implementasi Soft Delete: Ubah isDeleted menjadi true alih-alih menghapus permanen
+    suspend fun delete(product: Product) {
+        val deletedProduct = product.copy(isDeleted = true)
+        db.productDao().update(deletedProduct)
+    }
+
+    // Jika suatu saat butuh hapus total dari DB
+    suspend fun hardDelete(product: Product) = db.productDao().hardDelete(product)
 
     suspend fun search(query: String): List<Product> = db.productDao().search(query)
 

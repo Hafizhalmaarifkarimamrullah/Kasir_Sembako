@@ -41,7 +41,6 @@ class RiwayatActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         adapter = TransactionAdapter(mutableListOf()) { trxId ->
-            // Buka Detail Transaksi
             val intent = Intent(this, DetailTransactionActivity::class.java)
             intent.putExtra("TRX_ID", trxId)
             startActivity(intent)
@@ -55,7 +54,7 @@ class RiwayatActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
-                // Simulasi filter pencarian
+                // Logic filter pencarian bisa ditambahkan di sini
             }
         })
 
@@ -68,12 +67,12 @@ class RiwayatActivity : AppCompatActivity() {
     }
 
     private fun loadDummyData() {
-        // Create a few sample TransactionEntity entries for UI preview
         val now = System.currentTimeMillis()
         val list = mutableListOf<TransactionEntity>()
-        list.add(TransactionEntity(1L, now - 86_400_000L, 187000.0, 187000.0, 0.0))
-        list.add(TransactionEntity(2L, now - 43_200_000L, 45000.0, 0.0, 0.0))
-        list.add(TransactionEntity(3L, now - 3_600_000L, 125000.0, 125000.0, 0.0))
+        // Format baru: id, transactionCode, date, total, payment, discount
+        list.add(TransactionEntity(1L, "TRX-20240101-001", now - 86_400_000L, 187000.0, 187000.0, 0.0))
+        list.add(TransactionEntity(2L, "TRX-20240101-002", now - 43_200_000L, 45000.0, 50000.0, 0.0))
+        list.add(TransactionEntity(3L, "TRX-20240101-003", now - 3_600_000L, 125000.0, 125000.0, 0.0))
         adapter.update(list)
     }
 }

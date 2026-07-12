@@ -1,20 +1,23 @@
 package com.example.kasirsembako
 
+import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import java.io.File
+import java.io.FileOutputStream
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -32,7 +35,17 @@ class AddEditBarangActivity : AppCompatActivity() {
     private lateinit var ivProductPreview: ImageView
 
     private var editingProductId: Int? = null
+    private var currentImagePath: String? = null
+    private var selectedImageUri: Uri? = null
     private lateinit var viewModel: ProductViewModel
+
+    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        uri?.let {
+            selectedImageUri = it
+            ivProductPreview.clearColorFilter() // Hapus warna abu-abu kamera saat foto dipilih
+            Glide.with(this).load(it).into(ivProductPreview)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +59,7 @@ class AddEditBarangActivity : AppCompatActivity() {
         val id = intent.getIntExtra("PRODUCT_ID", -1)
         if (id != -1) {
             editingProductId = id
+            viewModel.loadProducts()
             viewModel.getProductById(id) { p ->
                 runOnUiThread {
                     p?.let { product ->
@@ -55,6 +69,17 @@ class AddEditBarangActivity : AppCompatActivity() {
                         edtUnit.setText(product.unit)
                         edtCostPrice.setText(product.costPrice.toString())
                         edtSellingPrice.setText(product.sellingPrice.toString())
+                        
+                        currentImagePath = product.imagePath
+                        if (!product.imagePath.isNullOrEmpty()) {
+                            ivProductPreview.clearColorFilter() // Hapus warna abu-abu kamera saat load foto lama
+                            Glide.with(this@AddEditBarangActivity)
+                                .load(product.imagePath)
+                                .placeholder(android.R.drawable.ic_menu_gallery)
+                                .error(android.R.drawable.ic_menu_report_image)
+                                .into(ivProductPreview)
+                        }
+                        
                         updateTitleForEdit()
                         calculateProfit()
                     }
@@ -77,17 +102,14 @@ class AddEditBarangActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        // Simulasi Pilih Foto
         cardPhoto.setOnClickListener {
-            Toast.makeText(this, "Membuka Galeri... (Simulasi)", Toast.LENGTH_SHORT).show()
+            pickImageLauncher.launch("image/*")
         }
 
         val priceWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: Editable?) {
-                calculateProfit()
-            }
+            override fun afterTextChanged(s: Editable?) { calculateProfit() }
         }
 
         edtCostPrice.addTextChangedListener(priceWatcher)
@@ -98,51 +120,42 @@ class AddEditBarangActivity : AppCompatActivity() {
                 btnSave.isEnabled = false
                 btnSave.text = "Menyimpan..."
 
-                val code = edtProductCode.text.toString().trim()
-                val name = edtProductName.text.toString().trim()
-                val stock = edtStock.text.toString().toIntOrNull() ?: 0
-                val unit = edtUnit.text.toString().trim().ifEmpty { "Pcs" }
-                val cost = edtCostPrice.text.toString().toDoubleOrNull() ?: 0.0
-                val selling = edtSellingPrice.text.toString().toDoubleOrNull() ?: 0.0
+                val finalImagePath = selectedImageUri?.let { copyUriToInternalStorage(it) } ?: currentImagePath
 
                 val product = Product(
                     id = editingProductId ?: 0,
-                    productCode = code,
-                    name = name,
-                    imagePath = null,
-                    stock = stock,
-                    unit = unit,
-                    costPrice = cost,
-                    sellingPrice = selling,
+                    productCode = edtProductCode.text.toString().trim(),
+                    name = edtProductName.text.toString().trim(),
+                    imagePath = finalImagePath,
+                    stock = edtStock.text.toString().toIntOrNull() ?: 0,
+                    unit = edtUnit.text.toString().trim(),
+                    costPrice = edtCostPrice.text.toString().toDoubleOrNull() ?: 0.0,
+                    sellingPrice = edtSellingPrice.text.toString().toDoubleOrNull() ?: 0.0,
                     isDeleted = false
                 )
 
                 if (editingProductId != null) {
-                    viewModel.updateProduct(product) {
-                        val root = findViewById<android.view.View>(android.R.id.content)
-                        val sb = Snackbar.make(root, "Barang diperbarui", Snackbar.LENGTH_SHORT)
-                        sb.addCallback(object : Snackbar.Callback() {
-                            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                                super.onDismissed(transientBottomBar, event)
-                                finish()
-                            }
-                        })
-                        sb.show()
-                    }
+                    viewModel.updateProduct(product) { finish() }
                 } else {
-                    viewModel.addProduct(product) { newId ->
-                        val root = findViewById<android.view.View>(android.R.id.content)
-                        val sb = Snackbar.make(root, "Barang disimpan (id=$newId)", Snackbar.LENGTH_SHORT)
-                        sb.addCallback(object : Snackbar.Callback() {
-                            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                                super.onDismissed(transientBottomBar, event)
-                                finish()
-                            }
-                        })
-                        sb.show()
-                    }
+                    viewModel.addProduct(product) { finish() }
                 }
             }
+        }
+    }
+
+    private fun copyUriToInternalStorage(uri: Uri): String? {
+        return try {
+            val inputStream = contentResolver.openInputStream(uri)
+            val fileName = "prod_${System.currentTimeMillis()}.jpg"
+            val file = File(filesDir, fileName)
+            val outputStream = FileOutputStream(file)
+            inputStream?.copyTo(outputStream)
+            inputStream?.close()
+            outputStream.close()
+            file.absolutePath
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
         }
     }
 
@@ -155,34 +168,16 @@ class AddEditBarangActivity : AppCompatActivity() {
         val cost = edtCostPrice.text.toString().toDoubleOrNull() ?: 0.0
         val selling = edtSellingPrice.text.toString().toDoubleOrNull() ?: 0.0
         val profit = selling - cost
-
-        val formatter = NumberFormat.getCurrencyInstance(Locale("in", "ID"))
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         tvProfit.text = formatter.format(profit)
-
-        if (profit < 0) {
-            tvProfit.setTextColor(getColor(android.R.color.holo_red_dark))
-        } else {
-            tvProfit.setTextColor(getColor(android.R.color.holo_green_dark))
-        }
+        tvProfit.setTextColor(getColor(if (profit < 0) android.R.color.holo_red_dark else android.R.color.holo_green_dark))
     }
 
     private fun validateInput(): Boolean {
-        var isValid = true
-
         if (edtProductName.text.isNullOrBlank()) {
-            (edtProductName.parent.parent as TextInputLayout).error = "Nama barang wajib diisi"
-            isValid = false
-        } else {
-            (edtProductName.parent.parent as TextInputLayout).error = null
+            Toast.makeText(this, "Nama barang wajib diisi", Toast.LENGTH_SHORT).show()
+            return false
         }
-
-        if (edtCostPrice.text.isNullOrBlank()) {
-            (edtCostPrice.parent.parent as TextInputLayout).error = "Harga modal wajib diisi"
-            isValid = false
-        } else {
-            (edtCostPrice.parent.parent as TextInputLayout).error = null
-        }
-
-        return isValid
+        return true
     }
 }
