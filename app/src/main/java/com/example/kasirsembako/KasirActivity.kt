@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import java.io.File
 import java.io.FileOutputStream
@@ -44,7 +45,6 @@ class KasirActivity : AppCompatActivity() {
     private lateinit var btnCheckout: Button
     private lateinit var layoutEmptyCart: LinearLayout
     
-    // Search Results Views
     private lateinit var cvSearchResults: CardView
     private lateinit var rvSearchResults: RecyclerView
     private lateinit var searchAdapter: ProductSelectionAdapter
@@ -79,8 +79,6 @@ class KasirActivity : AppCompatActivity() {
         edtSearchProduct = findViewById(R.id.edtSearchProduct)
         btnCheckout = findViewById(R.id.btnCheckout)
         layoutEmptyCart = findViewById(R.id.layoutEmptyCart)
-        
-        // Search Results
         cvSearchResults = findViewById(R.id.cvSearchResults)
         rvSearchResults = findViewById(R.id.rvSearchResults)
     }
@@ -123,61 +121,75 @@ class KasirActivity : AppCompatActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 val query = s.toString().trim()
-                if (query.length >= 2) {
-                    searchProducts(query)
-                } else {
-                    hideSearchResults()
-                }
+                if (query.length >= 2) searchProducts(query) else hideSearchResults()
             }
         })
-
-        findViewById<Button>(R.id.btnAddProduct).setOnClickListener {
-            val query = edtSearchProduct.text.toString()
-            if (query.isNotEmpty()) {
-                searchProducts(query)
-            } else {
-                Toast.makeText(this, "Masukkan nama barang", Toast.LENGTH_SHORT).show()
-            }
-        }
 
         btnCheckout.setOnClickListener {
             if (cartItems.isEmpty()) {
                 Toast.makeText(this, "Keranjang masih kosong!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            
             val discount = getCleanValue(edtDiscount)
             val payment = getCleanValue(edtPayment)
             val totalFinal = subtotal - discount
-            if (discount > subtotal) {
-                Toast.makeText(this, "Diskon tidak boleh melebihi total!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
+            
             if (payment < totalFinal) {
-                Toast.makeText(this, "Uang pembayaran kurang!", Toast.LENGTH_SHORT).show()
+                showDebtOptionDialog(totalFinal, payment, discount)
             } else {
-                saveTransactionAndShowDialog()
+                saveTransactionAndShowDialog(totalFinal, payment, discount)
             }
-        }
-        
-        // Hide search results when clicking elsewhere
-        findViewById<View>(android.R.id.content).setOnClickListener {
-            hideSearchResults()
         }
     }
 
+    private fun showDebtOptionDialog(totalFinal: Double, payment: Double, discount: Double) {
+        val shortage = totalFinal - payment
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+        
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Pembayaran Kurang")
+            .setMessage("Uang kurang ${formatter.format(shortage)}. Jadikan hutang pelanggan?")
+            .setPositiveButton("Ya, Jadikan Hutang") { _, _ ->
+                showCustomerNameDialog(totalFinal, payment, discount)
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun showCustomerNameDialog(totalFinal: Double, payment: Double, discount: Double) {
+        val input = TextInputEditText(this)
+        input.hint = "Nama Pelanggan"
+        val container = LinearLayout(this)
+        container.orientation = LinearLayout.VERTICAL
+        val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        lp.setMargins(48, 20, 48, 0)
+        input.layoutParams = lp
+        container.addView(input)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Data Pelanggan")
+            .setView(container)
+            .setPositiveButton("Simpan") { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty()) {
+                    saveTransactionAndShowDialog(totalFinal, payment, discount, name)
+                } else {
+                    Toast.makeText(this, "Nama harus diisi untuk hutang", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
     private fun getCleanValue(view: TextInputEditText): Double {
-        val text = view.text.toString().replace("[.,]".toRegex(), "")
-        return text.toDoubleOrNull() ?: 0.0
+        return view.text.toString().replace("[.,]".toRegex(), "").toDoubleOrNull() ?: 0.0
     }
 
     private fun searchProducts(query: String) {
         lifecycleScope.launch {
             val results = withContext(Dispatchers.IO) { db.productDao().search(query) }
-            if (results.isNotEmpty()) {
-                showSearchResults(results)
-            } else {
-                hideSearchResults()
-            }
+            if (results.isNotEmpty()) showSearchResults(results) else hideSearchResults()
         }
     }
 
@@ -188,9 +200,7 @@ class KasirActivity : AppCompatActivity() {
         cvSearchResults.visibility = View.VISIBLE
     }
 
-    private fun hideSearchResults() {
-        cvSearchResults.visibility = View.GONE
-    }
+    private fun hideSearchResults() { cvSearchResults.visibility = View.GONE }
 
     private fun addToCart(product: Product) {
         val existing = cartItems.find { it.productId == product.id }
@@ -199,38 +209,20 @@ class KasirActivity : AppCompatActivity() {
                 existing.qty += 1
                 existing.subtotal = existing.qty * existing.sellingPrice
             } else {
-                Toast.makeText(this, "Stok tidak mencukupi!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Stok habis!", Toast.LENGTH_SHORT).show()
             }
         } else {
-            cartItems.add(CartItem(
-                productId = product.id,
-                productCode = product.productCode,
-                productName = product.name,
-                imagePath = product.imagePath,
-                qty = 1,
-                sellingPrice = product.sellingPrice,
-                costPrice = product.costPrice,
-                subtotal = product.sellingPrice
-            ))
+            cartItems.add(CartItem(product.id, product.productCode, product.name, product.imagePath, 1, product.sellingPrice, product.costPrice, product.sellingPrice))
         }
         cartAdapter.notifyDataSetChanged()
         updateSubtotal()
-        updateEmptyState()
+        updateEmptyState() // <-- INI YANG TADI TERLEWAT
         hideSearchResults()
         edtSearchProduct.text?.clear()
     }
 
-    private fun generateTransactionCode(): String {
-        val sdf = SimpleDateFormat("yyyyMMddHHmmss", Locale.getDefault())
-        return "TRX-${sdf.format(Date())}"
-    }
-
-    private fun saveTransactionAndShowDialog() {
-        val discount = getCleanValue(edtDiscount)
-        val payment = getCleanValue(edtPayment)
-        val totalFinal = subtotal - discount
-        val trxCode = generateTransactionCode()
-
+    private fun saveTransactionAndShowDialog(totalFinal: Double, payment: Double, discount: Double, customerName: String? = null) {
+        val trxCode = "TRX-${System.currentTimeMillis()}"
         val transaction = TransactionEntity(
             transactionCode = trxCode,
             date = System.currentTimeMillis(),
@@ -239,27 +231,30 @@ class KasirActivity : AppCompatActivity() {
             discount = discount
         )
 
-        val items = cartItems.map { cart ->
-            TransactionItem(
-                transactionId = 0,
-                productId = cart.productId,
-                productCode = cart.productCode,
-                productName = cart.productName,
-                qty = cart.qty,
-                price = cart.sellingPrice,
-                costPrice = cart.costPrice,
-                subtotal = cart.subtotal
-            )
-        }
-        
-        val currentCartItems = cartItems.toList()
+        val items = cartItems.map { TransactionItem(0, 0, it.productId, it.productCode, it.productName, it.qty, it.sellingPrice, it.costPrice, it.subtotal) }
+        val currentItemsForReceipt = cartItems.toList()
 
         lifecycleScope.launch {
             try {
-                withContext(Dispatchers.IO) {
-                    repo.saveTransactionWithItems(transaction, items)
+                val txId = withContext(Dispatchers.IO) {
+                    val id = repo.saveTransactionWithItems(transaction, items)
+                    
+                    if (customerName != null) {
+                        val remaining = totalFinal - payment
+                        val debt = Debt(
+                            debtCode = "DEBT-${System.currentTimeMillis()}",
+                            customerName = customerName,
+                            transactionId = id,
+                            totalDebt = totalFinal,
+                            paidAmount = payment,
+                            remainingDebt = remaining,
+                            status = "Belum Lunas"
+                        )
+                        db.debtDao().insert(debt)
+                    }
+                    id
                 }
-                showSuccessDialog(transaction, currentCartItems)
+                showSuccessDialog(transaction.copy(id = txId), currentItemsForReceipt)
                 clearCart()
             } catch (e: Exception) {
                 Toast.makeText(this@KasirActivity, "Gagal: ${e.message}", Toast.LENGTH_LONG).show()
@@ -287,39 +282,28 @@ class KasirActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        // Cart RecyclerView
-        cartAdapter = CartAdapter(cartItems,
-            onQtyChanged = { position, newQty ->
-                lifecycleScope.launch {
-                    val item = cartItems[position]
-                    val product = withContext(Dispatchers.IO) { db.productDao().getById(item.productId) }
-                    if (product != null && newQty <= product.stock) {
-                        item.qty = newQty
-                        item.subtotal = newQty * item.sellingPrice
-                        cartAdapter.notifyItemChanged(position)
-                        updateSubtotal()
-                    } else {
-                        Toast.makeText(this@KasirActivity, "Stok tidak cukup!", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-            onRemoveClick = { position ->
-                cartItems.removeAt(position)
-                cartAdapter.notifyItemRemoved(position)
-                updateSubtotal()
-                updateEmptyState()
+        cartAdapter = CartAdapter(cartItems, { position, newQty ->
+            lifecycleScope.launch {
+                val item = cartItems[position]
+                val product = withContext(Dispatchers.IO) { db.productDao().getById(item.productId) }
+                if (product != null && newQty <= product.stock) {
+                    item.qty = newQty
+                    item.subtotal = newQty * item.sellingPrice
+                    cartAdapter.notifyItemChanged(position)
+                    updateSubtotal()
+                } else { Toast.makeText(this@KasirActivity, "Stok tidak cukup!", Toast.LENGTH_SHORT).show() }
             }
-        )
+        }, { position ->
+            cartItems.removeAt(position)
+            cartAdapter.notifyItemRemoved(position)
+            updateSubtotal()
+            updateEmptyState()
+        })
         rvCart.layoutManager = LinearLayoutManager(this)
         rvCart.adapter = cartAdapter
         
-        // Search Results RecyclerView
         searchAdapter = ProductSelectionAdapter(searchResults) { product ->
-            if (product.stock > 0) {
-                addToCart(product)
-            } else {
-                Toast.makeText(this, "Stok habis!", Toast.LENGTH_SHORT).show()
-            }
+            if (product.stock > 0) addToCart(product) else Toast.makeText(this, "Stok habis!", Toast.LENGTH_SHORT).show()
         }
         rvSearchResults.layoutManager = LinearLayoutManager(this)
         rvSearchResults.adapter = searchAdapter
@@ -343,14 +327,12 @@ class KasirActivity : AppCompatActivity() {
     private fun showSuccessDialog(transaction: TransactionEntity, items: List<CartItem>) {
         val dialog = BottomSheetDialog(this)
         val view = LayoutInflater.from(this).inflate(R.layout.layout_dialog_success, null)
-        val changeAmount = transaction.payment - transaction.total
+        val change = if (transaction.payment >= transaction.total) transaction.payment - transaction.total else 0.0
         val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-        view.findViewById<TextView>(R.id.tvChangeInfo).text = "Kembalian: ${formatter.format(changeAmount)}"
-        view.findViewById<TextView>(R.id.tvTransactionCode).text = "No. Transaksi: ${transaction.transactionCode}"
+        view.findViewById<TextView>(R.id.tvChangeInfo).text = "Kembalian: ${formatter.format(change)}"
+        view.findViewById<TextView>(R.id.tvTransactionCode).text = "No: ${transaction.transactionCode}"
         view.findViewById<Button>(R.id.btnDone).setOnClickListener { dialog.dismiss() }
-        view.findViewById<Button>(R.id.btnPrintPdf).setOnClickListener {
-            generateReceiptPdf(transaction, items)
-        }
+        view.findViewById<Button>(R.id.btnPrintPdf).setOnClickListener { generateReceiptPdf(transaction, items) }
         dialog.setContentView(view)
         dialog.show()
     }
@@ -387,17 +369,17 @@ class KasirActivity : AppCompatActivity() {
             canvas.drawText(item.productName, 20f, yPos, paint)
             paint.isFakeBoldText = false
             yPos += 12f
-            val itemInfo = "${item.qty} x ${NumberFormat.getNumberInstance(Locale("id", "ID")).format(item.sellingPrice)}"
-            canvas.drawText(itemInfo, 20f, yPos, paint)
-            val subtotalStr = NumberFormat.getNumberInstance(Locale("id", "ID")).format(item.subtotal)
+            val info = "${item.qty} x ${NumberFormat.getNumberInstance(Locale("id", "ID")).format(item.sellingPrice)}"
+            canvas.drawText(info, 20f, yPos, paint)
+            val sub = NumberFormat.getNumberInstance(Locale("id", "ID")).format(item.subtotal)
             paint.textAlign = Paint.Align.RIGHT
-            canvas.drawText(subtotalStr, 280f, yPos, paint)
+            canvas.drawText(sub, 280f, yPos, paint)
             paint.textAlign = Paint.Align.LEFT
             yPos += 15f
         }
         canvas.drawLine(20f, yPos, 280f, yPos, paint)
-        yPos += 20f
         val formatter = NumberFormat.getNumberInstance(Locale("id", "ID"))
+        yPos += 20f
         canvas.drawText("Total Akhir:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(transaction.total)}", 280f, yPos, paint)
@@ -410,37 +392,18 @@ class KasirActivity : AppCompatActivity() {
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("Kembalian:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
-        canvas.drawText("Rp ${formatter.format(transaction.payment - transaction.total)}", 280f, yPos, paint)
+        canvas.drawText("Rp ${formatter.format(if(transaction.payment > transaction.total) transaction.payment - transaction.total else 0.0)}", 280f, yPos, paint)
         yPos += 30f
         paint.textAlign = Paint.Align.CENTER
         paint.textSize = 10f
         paint.isFakeBoldText = true
         canvas.drawText("--- TERIMA KASIH ---", 150f, yPos, paint)
         pdfDocument.finishPage(page)
-        val fileName = "Struk_${transaction.transactionCode}.pdf"
-        val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), fileName)
+        val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Struk_${transaction.transactionCode}.pdf")
         try {
             pdfDocument.writeTo(FileOutputStream(file))
-            Toast.makeText(this, "PDF berhasil disimpan", Toast.LENGTH_SHORT).show()
-            openPdf(file)
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "Gagal mencetak PDF: ${e.message}", Toast.LENGTH_SHORT).show()
-        } finally {
-            pdfDocument.close()
-        }
-    }
-
-    private fun openPdf(file: File) {
-        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(uri, "application/pdf")
-            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-        }
-        try {
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, "Tidak ada aplikasi untuk membuka PDF", Toast.LENGTH_SHORT).show()
-        }
+            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            startActivity(Intent(Intent.ACTION_VIEW).apply { setDataAndType(uri, "application/pdf"); flags = Intent.FLAG_GRANT_READ_URI_PERMISSION })
+        } catch (e: Exception) { e.printStackTrace() } finally { pdfDocument.close() }
     }
 }

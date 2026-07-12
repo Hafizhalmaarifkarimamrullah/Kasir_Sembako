@@ -23,18 +23,53 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getTransactionWithItems(id: Long): TransactionWithItems?
 
-    // Query untuk Dashboard (Hanya transaksi yang tidak dibatalkan/void)
-    @Query("SELECT COUNT(*) FROM transactions WHERE date >= :startOfDay AND date <= :endOfDay AND isVoided = 0")
-    suspend fun getTransactionCountToday(startOfDay: Long, endOfDay: Long): Int
+    // Gunakan tipe data Nullable (? ) agar Room Build sukses tanpa error pemetaan tipe data
+    @Query("SELECT COUNT(*) FROM transactions WHERE date >= :start AND date <= :end AND isVoided = 0")
+    suspend fun getTransactionCount(start: Long, end: Long): Int?
 
-    @Query("SELECT SUM(total) FROM transactions WHERE date >= :startOfDay AND date <= :endOfDay AND isVoided = 0")
-    suspend fun getRevenueToday(startOfDay: Long, endOfDay: Long): Double?
+    @Query("SELECT SUM(total) FROM transactions WHERE date >= :start AND date <= :end AND isVoided = 0")
+    suspend fun getTotalRevenue(start: Long, end: Long): Double?
 
     @Query("""
         SELECT SUM((ti.price - ti.costPrice) * ti.qty) 
         FROM transaction_items ti 
         JOIN transactions t ON ti.transactionId = t.id 
-        WHERE t.date >= :startOfDay AND t.date <= :endOfDay AND t.isVoided = 0
+        WHERE t.date >= :start AND t.date <= :end AND t.isVoided = 0
     """)
-    suspend fun getProfitToday(startOfDay: Long, endOfDay: Long): Double?
+    suspend fun getTotalProfit(start: Long, end: Long): Double?
+
+    @Query("""
+        SELECT SUM(ti.qty) 
+        FROM transaction_items ti 
+        JOIN transactions t ON ti.transactionId = t.id 
+        WHERE t.date >= :start AND t.date <= :end AND t.isVoided = 0
+    """)
+    suspend fun getTotalItemsSold(start: Long, end: Long): Int?
+
+    @Query("""
+        SELECT SUM(ti.costPrice * ti.qty) 
+        FROM transaction_items ti 
+        JOIN transactions t ON ti.transactionId = t.id 
+        WHERE t.date >= :start AND t.date <= :end AND t.isVoided = 0
+    """)
+    suspend fun getTotalCostOfGoodsSold(start: Long, end: Long): Double?
+
+    @Query("""
+        SELECT 
+            t.date as date, 
+            SUM(t.total) as revenue,
+            SUM((ti.price - ti.costPrice) * ti.qty) as profit
+        FROM transactions t
+        JOIN transaction_items ti ON ti.transactionId = t.id
+        WHERE t.date >= :since AND t.isVoided = 0
+        GROUP BY strftime('%Y-%m-%d', t.date / 1000, 'unixepoch', 'localtime')
+        ORDER BY t.date ASC
+    """)
+    suspend fun getDailyStats(since: Long): List<DailyStats>
 }
+
+data class DailyStats(
+    val date: Long,
+    val revenue: Double,
+    val profit: Double
+)

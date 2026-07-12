@@ -45,33 +45,29 @@ class DashboardActivity : AppCompatActivity() {
 
     private fun loadStats() {
         val calendar = Calendar.getInstance()
-        
-        // Set ke jam 00:00:00 hari ini
         calendar.set(Calendar.HOUR_OF_DAY, 0)
         calendar.set(Calendar.MINUTE, 0)
         calendar.set(Calendar.SECOND, 0)
         calendar.set(Calendar.MILLISECOND, 0)
         val startOfDay = calendar.timeInMillis
         
-        // Set ke jam 23:59:59 hari ini
         calendar.set(Calendar.HOUR_OF_DAY, 23)
         calendar.set(Calendar.MINUTE, 59)
         calendar.set(Calendar.SECOND, 59)
-        calendar.set(Calendar.MILLISECOND, 999)
         val endOfDay = calendar.timeInMillis
 
         lifecycleScope.launch {
             val transactionCount = withContext(Dispatchers.IO) {
-                db.transactionDao().getTransactionCountToday(startOfDay, endOfDay)
+                db.transactionDao().getTransactionCount(startOfDay, endOfDay) ?: 0
             }
             val revenue = withContext(Dispatchers.IO) {
-                db.transactionDao().getRevenueToday(startOfDay, endOfDay) ?: 0.0
+                db.transactionDao().getTotalRevenue(startOfDay, endOfDay) ?: 0.0
             }
             val profit = withContext(Dispatchers.IO) {
-                db.transactionDao().getProfitToday(startOfDay, endOfDay) ?: 0.0
+                db.transactionDao().getTotalProfit(startOfDay, endOfDay) ?: 0.0
             }
             val lowStockCount = withContext(Dispatchers.IO) {
-                db.productDao().getLowStockCount(5) // Threshold stok menipis = 5
+                db.productDao().getLowStockCount(5)
             }
 
             updateUI(transactionCount, revenue, profit, lowStockCount)
@@ -86,8 +82,7 @@ class DashboardActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.tvStatKeuntungan).text = formatter.format(profit)
         findViewById<TextView>(R.id.tvStatStokMenipis).text = "$lowStock Produk"
         
-        // Sembunyikan alert stok jika tidak ada yang menipis
-        findViewById<View>(R.id.cardStockAlert).visibility = if (lowStock > 0) View.VISIBLE else View.VISIBLE
+        findViewById<View>(R.id.cardStockAlert).visibility = if (lowStock > 0) View.VISIBLE else View.GONE
     }
 
     private fun setupNavigation() {

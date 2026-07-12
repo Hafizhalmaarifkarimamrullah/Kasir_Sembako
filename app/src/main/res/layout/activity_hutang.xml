@@ -48,22 +48,27 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chipGroupFilterDebt"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:singleSelection="true">
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:checkedChip="@+id/chipAllDebt">
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipAllDebt"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Semua"
-                    android:checked="true" />
+                    android:text="Semua" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipUnpaid"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Belum Lunas" />
                 <com.google.android.material.chip.Chip
+                    android:id="@+id/chipPaid"
                     style="@style/Widget.MaterialComponents.Chip.Choice"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -78,5 +83,15 @@
         android:layout_height="match_parent"
         android:paddingTop="8dp"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddDebt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        app:srcCompat="@android:drawable/ic_input_add"
+        app:backgroundTint="#DC2626"
+        app:tint="#FFFFFF" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

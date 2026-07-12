@@ -22,6 +22,9 @@ interface StockPurchaseDao {
     @androidx.room.Transaction
     @Query("SELECT * FROM stock_purchases WHERE id = :id")
     suspend fun getPurchaseWithItems(id: Long): StockPurchaseWithItems?
+
+    @Query("SELECT SUM(totalAmount) FROM stock_purchases WHERE date >= :start AND date <= :end")
+    suspend fun getTotalPurchaseAmount(start: Long, end: Long): Double?
 }
 
 data class StockPurchaseWithItems(

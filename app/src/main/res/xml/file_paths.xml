@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
     <external-files-path name="my_downloads" path="Download/" />
+    <!-- Menambahkan akses ke folder database internal -->
+    <root-path name="root" path="." />
 </paths>

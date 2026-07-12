@@ -11,14 +11,16 @@ import androidx.room.RoomDatabase
     TransactionItem::class, 
     Supplier::class, 
     StockPurchase::class, 
-    StockPurchaseItem::class
-], version = 5)
+    StockPurchaseItem::class,
+    Debt::class
+], version = 6)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
     abstract fun transactionDao(): TransactionDao
     abstract fun transactionItemDao(): TransactionItemDao
     abstract fun supplierDao(): SupplierDao
     abstract fun stockPurchaseDao(): StockPurchaseDao
+    abstract fun debtDao(): DebtDao
 
     companion object {
         @Volatile
