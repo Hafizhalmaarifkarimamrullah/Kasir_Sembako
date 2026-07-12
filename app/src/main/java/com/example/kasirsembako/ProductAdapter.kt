@@ -36,8 +36,8 @@ class ProductAdapter(
         holder.tvKodeBarang.text = product.productCode
         holder.tvStok.text = "Stok: ${product.stock}"
         
-        // Simuasi Kategori
-        holder.tvCategory.text = "Sembako"
+        // Tampilkan kategori asli dari database
+        holder.tvCategory.text = product.category
 
         val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         holder.tvHargaJual.text = formatter.format(product.sellingPrice)

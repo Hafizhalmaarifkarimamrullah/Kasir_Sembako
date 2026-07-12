@@ -11,10 +11,35 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
     private val repo = ProductRepository(db)
 
     val products = MutableLiveData<List<Product>>()
+    val categories = MutableLiveData<List<String>>()
 
     fun loadProducts() {
         viewModelScope.launch {
             products.postValue(repo.getAllProducts())
+        }
+    }
+
+    fun loadLowStock() {
+        viewModelScope.launch {
+            products.postValue(repo.getLowStock())
+        }
+    }
+
+    fun loadByCategory(category: String) {
+        viewModelScope.launch {
+            products.postValue(repo.getByCategory(category))
+        }
+    }
+
+    fun loadCategories() {
+        viewModelScope.launch {
+            categories.postValue(repo.getAllCategories())
+        }
+    }
+
+    fun searchProducts(query: String) {
+        viewModelScope.launch {
+            products.postValue(repo.search(query))
         }
     }
 

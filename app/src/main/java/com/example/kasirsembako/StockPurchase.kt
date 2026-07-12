@@ -1,15 +1,25 @@
 package com.example.kasirsembako
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "stock_purchases")
 data class StockPurchase(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val purchaseCode: String,
+    val supplierId: Int,
     val supplierName: String,
-    val date: String,
-    val totalAmount: Double
+    val date: Long,
+    val totalAmount: Double,
+    val notes: String? = null
 )
 
+@Entity(tableName = "stock_purchase_items")
 data class StockPurchaseItem(
-    val id: Int,
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val purchaseId: Long,
+    val productId: Int,
+    val productCode: String,
     val productName: String,
     val qty: Int,
     val costPrice: Double,

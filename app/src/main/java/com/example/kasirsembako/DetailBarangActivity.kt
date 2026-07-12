@@ -53,6 +53,7 @@ class DetailBarangActivity : AppCompatActivity() {
                     val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
                     
                     findViewById<TextView>(R.id.tvDetailName).text = p.name
+                    findViewById<TextView>(R.id.tvDetailCategory).text = p.category
                     findViewById<TextView>(R.id.tvDetailCode).text = "Kode: ${p.productCode}"
                     findViewById<TextView>(R.id.tvDetailStock).text = "${p.stock} ${p.unit}"
                     findViewById<TextView>(R.id.tvDetailSellingPrice).text = formatter.format(p.sellingPrice)
@@ -62,7 +63,7 @@ class DetailBarangActivity : AppCompatActivity() {
                     findViewById<TextView>(R.id.tvDetailProfit).text = formatter.format(profit)
 
                     val ivProductDetail = findViewById<ImageView>(R.id.ivProductDetail)
-                    ivProductDetail.clearColorFilter() // Penting agar tidak abu-abu
+                    ivProductDetail.clearColorFilter()
                     
                     Glide.with(this)
                         .load(p.imagePath)
@@ -85,7 +86,7 @@ class DetailBarangActivity : AppCompatActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Hapus Barang")
                 .setMessage("Apakah Anda yakin ingin menghapus barang ini?")
-                .setPositiveButton("Hapus") { _, _ ->
+                .setPositiveButton("Ya, Hapus") { _, _ ->
                     viewModel.getProductById(productId) { product ->
                         product?.let {
                             viewModel.deleteProduct(it) {

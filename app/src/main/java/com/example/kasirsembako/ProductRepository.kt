@@ -21,6 +21,12 @@ class ProductRepository(private val db: AppDatabase) {
 
     suspend fun search(query: String): List<Product> = db.productDao().search(query)
 
+    suspend fun getLowStock(): List<Product> = db.productDao().getLowStock(5)
+
+    suspend fun getByCategory(category: String): List<Product> = db.productDao().getByCategory(category)
+
+    suspend fun getAllCategories(): List<String> = db.productDao().getAllCategories()
+
     suspend fun reduceStock(productId: Int, qty: Int) {
         val product = getById(productId)
         if (product != null) {

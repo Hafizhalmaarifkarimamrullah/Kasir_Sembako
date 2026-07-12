@@ -1,32 +1,178 @@
 package com.example.kasirsembako
 
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.textfield.TextInputEditText
+import java.text.NumberFormat
+import java.util.Locale
 
 class AddStockPurchaseActivity : AppCompatActivity() {
+
+    private lateinit var viewModel: StockPurchaseViewModel
+    private lateinit var spinnerSupplier: Spinner
+    private lateinit var spinnerProduct: Spinner
+    private lateinit var edtQty: TextInputEditText
+    private lateinit var edtPurchasePrice: TextInputEditText
+    private lateinit var btnAddItem: Button
+    private lateinit var rvItems: RecyclerView
+    private lateinit var tvTotalPurchase: TextView
+    private lateinit var btnSavePurchase: Button
+
+    private lateinit var itemAdapter: AddStockPurchaseItemAdapter
+    private val purchaseItems = mutableListOf<StockPurchaseItem>()
+    
+    private var supplierList = listOf<Supplier>()
+    private var productList = listOf<Product>()
+    private var selectedProduct: Product? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_stock_purchase)
 
-        val spinnerSupplier: Spinner = findViewById(R.id.spinnerSupplier)
-        val spinnerProduct: Spinner = findViewById(R.id.spinnerProduct)
-        val btnSave: Button = findViewById(R.id.btnSavePurchase)
+        viewModel = ViewModelProvider(this).get(StockPurchaseViewModel::class.java)
 
-        // Dummy Data untuk Spinner
-        val suppliers = listOf("Pilih Supplier", "PT. Sembako Makmur", "CV. Beras Sejahtera")
-        val products = listOf("Pilih Barang", "Beras Ramos 5kg", "Minyak Goreng 1L")
+        initViews()
+        setupRecyclerView()
+        observeViewModel()
+        setupListeners()
 
-        spinnerSupplier.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, suppliers)
-        spinnerProduct.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, products)
+        viewModel.loadSuppliers()
+        viewModel.loadProducts()
+    }
 
-        btnSave.setOnClickListener {
-            Toast.makeText(this, "Stok berhasil ditambahkan (Simulasi)", Toast.LENGTH_SHORT).show()
-            finish()
+    private fun initViews() {
+        spinnerSupplier = findViewById(R.id.spinnerSupplier)
+        spinnerProduct = findViewById(R.id.spinnerProduct)
+        edtQty = findViewById(R.id.edtQty)
+        edtPurchasePrice = findViewById(R.id.edtPurchasePrice)
+        btnAddItem = findViewById(R.id.btnAddItem)
+        rvItems = findViewById(R.id.rvItems)
+        tvTotalPurchase = findViewById(R.id.tvTotalPurchase)
+        btnSavePurchase = findViewById(R.id.btnSavePurchase)
+    }
+
+    private fun setupRecyclerView() {
+        itemAdapter = AddStockPurchaseItemAdapter(purchaseItems) { position ->
+            itemAdapter.removeItem(position)
+            calculateTotal()
+        }
+        rvItems.layoutManager = LinearLayoutManager(this)
+        rvItems.adapter = itemAdapter
+    }
+
+    private fun observeViewModel() {
+        viewModel.suppliers.observe(this) { list ->
+            supplierList = list
+            val names = mutableListOf("Pilih Supplier")
+            names.addAll(list.map { it.name })
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+            spinnerSupplier.adapter = adapter
+        }
+
+        viewModel.products.observe(this) { list ->
+            productList = list
+            val names = mutableListOf("Pilih Barang")
+            names.addAll(list.map { it.name })
+            val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, names)
+            spinnerProduct.adapter = adapter
+        }
+    }
+
+    private fun setupListeners() {
+        spinnerProduct.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position > 0) {
+                    selectedProduct = productList[position - 1]
+                    edtPurchasePrice.setText(selectedProduct?.costPrice.toString())
+                } else {
+                    selectedProduct = null
+                    edtPurchasePrice.text?.clear()
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        btnAddItem.setOnClickListener {
+            val qty = edtQty.text.toString().toIntOrNull() ?: 0
+            val price = edtPurchasePrice.text.toString().toDoubleOrNull() ?: 0.0
+            
+            if (selectedProduct == null) {
+                Toast.makeText(this, "Pilih barang terlebih dahulu", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            
+            if (qty <= 0) {
+                Toast.makeText(this, "Masukkan jumlah (qty)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val item = StockPurchaseItem(
+                purchaseId = 0,
+                productId = selectedProduct!!.id,
+                productCode = selectedProduct!!.productCode,
+                productName = selectedProduct!!.name,
+                qty = qty,
+                costPrice = price,
+                subtotal = qty * price
+            )
+            
+            itemAdapter.addItem(item)
+            calculateTotal()
+            
+            // Clear inputs
+            edtQty.text?.clear()
+            spinnerProduct.setSelection(0)
+        }
+
+        btnSavePurchase.setOnClickListener {
+            savePurchase()
+        }
+    }
+
+    private fun calculateTotal() {
+        val total = purchaseItems.sumOf { it.subtotal }
+        val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
+        tvTotalPurchase.text = formatter.format(total)
+    }
+
+    private fun savePurchase() {
+        val supplierPos = spinnerSupplier.selectedItemPosition
+        if (supplierPos <= 0) {
+            Toast.makeText(this, "Pilih supplier terlebih dahulu", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (purchaseItems.isEmpty()) {
+            Toast.makeText(this, "Daftar pembelian masih kosong", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val supplier = supplierList[supplierPos - 1]
+        val totalAmount = purchaseItems.sumOf { it.subtotal }
+        
+        val purchase = StockPurchase(
+            purchaseCode = "PO-${System.currentTimeMillis()}",
+            supplierId = supplier.id,
+            supplierName = supplier.name,
+            date = System.currentTimeMillis(),
+            totalAmount = totalAmount
+        )
+
+        viewModel.savePurchase(purchase, purchaseItems) {
+            runOnUiThread {
+                Toast.makeText(this, "Stok berhasil ditambahkan", Toast.LENGTH_SHORT).show()
+                finish()
+            }
         }
     }
 }

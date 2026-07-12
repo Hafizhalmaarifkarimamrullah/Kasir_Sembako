@@ -24,4 +24,13 @@ interface ProductDao {
 
     @Query("SELECT COUNT(*) FROM products WHERE stock <= :threshold AND isDeleted = 0")
     suspend fun getLowStockCount(threshold: Int): Int
+
+    @Query("SELECT * FROM products WHERE isDeleted = 0 AND stock <= :threshold")
+    suspend fun getLowStock(threshold: Int): List<Product>
+
+    @Query("SELECT * FROM products WHERE isDeleted = 0 AND category = :category")
+    suspend fun getByCategory(category: String): List<Product>
+
+    @Query("SELECT DISTINCT category FROM products WHERE isDeleted = 0")
+    suspend fun getAllCategories(): List<String>
 }

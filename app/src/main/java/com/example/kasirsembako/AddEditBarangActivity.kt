@@ -4,6 +4,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
@@ -13,9 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.io.FileOutputStream
 import java.text.NumberFormat
@@ -25,6 +25,7 @@ class AddEditBarangActivity : AppCompatActivity() {
 
     private lateinit var edtProductCode: TextInputEditText
     private lateinit var edtProductName: TextInputEditText
+    private lateinit var edtCategory: AutoCompleteTextView
     private lateinit var edtStock: TextInputEditText
     private lateinit var edtUnit: TextInputEditText
     private lateinit var edtCostPrice: TextInputEditText
@@ -39,10 +40,15 @@ class AddEditBarangActivity : AppCompatActivity() {
     private var selectedImageUri: Uri? = null
     private lateinit var viewModel: ProductViewModel
 
+    private val categories = arrayOf(
+        "Beras", "Minyak Goreng", "Gula & Garam", "Susu & Telur", 
+        "Mie Instan", "Bumbu Dapur", "Sabun & Deterjen", "Minuman", "Camilan", "Umum"
+    )
+
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
             selectedImageUri = it
-            ivProductPreview.clearColorFilter() // Hapus warna abu-abu kamera saat foto dipilih
+            ivProductPreview.clearColorFilter()
             Glide.with(this).load(it).into(ivProductPreview)
         }
     }
@@ -54,17 +60,18 @@ class AddEditBarangActivity : AppCompatActivity() {
         viewModel = ViewModelProvider(this).get(ProductViewModel::class.java)
 
         initViews()
+        setupCategoryDropdown()
         setupListeners()
 
         val id = intent.getIntExtra("PRODUCT_ID", -1)
         if (id != -1) {
             editingProductId = id
-            viewModel.loadProducts()
             viewModel.getProductById(id) { p ->
                 runOnUiThread {
                     p?.let { product ->
                         edtProductCode.setText(product.productCode)
                         edtProductName.setText(product.name)
+                        edtCategory.setText(product.category, false)
                         edtStock.setText(product.stock.toString())
                         edtUnit.setText(product.unit)
                         edtCostPrice.setText(product.costPrice.toString())
@@ -72,7 +79,7 @@ class AddEditBarangActivity : AppCompatActivity() {
                         
                         currentImagePath = product.imagePath
                         if (!product.imagePath.isNullOrEmpty()) {
-                            ivProductPreview.clearColorFilter() // Hapus warna abu-abu kamera saat load foto lama
+                            ivProductPreview.clearColorFilter()
                             Glide.with(this@AddEditBarangActivity)
                                 .load(product.imagePath)
                                 .placeholder(android.R.drawable.ic_menu_gallery)
@@ -91,6 +98,7 @@ class AddEditBarangActivity : AppCompatActivity() {
     private fun initViews() {
         edtProductCode = findViewById(R.id.edtProductCode)
         edtProductName = findViewById(R.id.edtProductName)
+        edtCategory = findViewById(R.id.edtCategory)
         edtStock = findViewById(R.id.edtStock)
         edtUnit = findViewById(R.id.edtUnit)
         edtCostPrice = findViewById(R.id.edtCostPrice)
@@ -99,6 +107,11 @@ class AddEditBarangActivity : AppCompatActivity() {
         btnSave = findViewById(R.id.btnSave)
         cardPhoto = findViewById(R.id.cardPhoto)
         ivProductPreview = findViewById(R.id.ivProductPreview)
+    }
+
+    private fun setupCategoryDropdown() {
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
+        edtCategory.setAdapter(adapter)
     }
 
     private fun setupListeners() {
@@ -126,6 +139,7 @@ class AddEditBarangActivity : AppCompatActivity() {
                     id = editingProductId ?: 0,
                     productCode = edtProductCode.text.toString().trim(),
                     name = edtProductName.text.toString().trim(),
+                    category = edtCategory.text.toString(),
                     imagePath = finalImagePath,
                     stock = edtStock.text.toString().toIntOrNull() ?: 0,
                     unit = edtUnit.text.toString().trim(),

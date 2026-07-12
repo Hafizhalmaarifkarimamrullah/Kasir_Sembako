@@ -54,13 +54,33 @@
                 android:textStyle="bold"
                 android:textColor="#1E293B" />
 
-            <TextView
-                android:id="@+id/tvDetailCode"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Kode: -"
-                android:textColor="#64748B"
-                android:layout_marginTop="4dp" />
+                android:orientation="horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/tvDetailCategory"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kategori"
+                    android:textSize="12sp"
+                    android:textColor="#2563EB"
+                    android:background="#EFF6FF"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="2dp" />
+
+                <TextView
+                    android:id="@+id/tvDetailCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kode: -"
+                    android:textColor="#64748B"
+                    android:textSize="12sp"
+                    android:layout_marginStart="12dp" />
+            </LinearLayout>
 
             <View
                 android:layout_width="match_parent"

@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class SupplierAdapter(
-    private val suppliers: List<Supplier>,
+    private var suppliers: List<Supplier>,
     private val onEditClick: (Supplier) -> Unit,
     private val onDeleteClick: (Supplier) -> Unit
 ) : RecyclerView.Adapter<SupplierAdapter.SupplierViewHolder>() {
@@ -30,7 +30,7 @@ class SupplierAdapter(
     override fun onBindViewHolder(holder: SupplierViewHolder, position: Int) {
         val supplier = suppliers[position]
         holder.tvSupplierName.text = supplier.name
-        holder.tvSupplierContact.text = supplier.contact
+        holder.tvSupplierContact.text = supplier.phone // Changed from contact to phone
         holder.tvSupplierAddress.text = supplier.address
 
         holder.btnEdit.setOnClickListener { onEditClick(supplier) }
@@ -38,4 +38,9 @@ class SupplierAdapter(
     }
 
     override fun getItemCount() = suppliers.size
+
+    fun updateList(newList: List<Supplier>) {
+        suppliers = newList
+        notifyDataSetChanged()
+    }
 }
