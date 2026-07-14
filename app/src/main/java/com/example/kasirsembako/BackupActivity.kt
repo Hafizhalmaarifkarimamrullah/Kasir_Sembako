@@ -9,8 +9,12 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.sqlite.db.SimpleSQLiteQuery
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileOutputStream
 
 class BackupActivity : AppCompatActivity() {
@@ -30,34 +34,37 @@ class BackupActivity : AppCompatActivity() {
         }
     }
 
-    // --- FUNGSI EXPORT ---
     private fun exportDatabase() {
-        try {
-            val dbFile = getDatabasePath(dbName)
-            if (dbFile.exists()) {
-                // Menggunakan FileProvider agar bisa di-share/simpan keluar
-                val uri = FileProvider.getUriForFile(
-                    this,
-                    "$packageName.fileprovider",
-                    dbFile
-                )
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                // 1. Jalankan Checkpoint di Background Thread
+                val database = AppDatabase.getInstance(this@BackupActivity)
+                database.query(SimpleSQLiteQuery("PRAGMA wal_checkpoint(FULL)"))
+                
+                withContext(Dispatchers.Main) {
+                    val dbFile = getDatabasePath(dbName)
+                    if (dbFile.exists()) {
+                        val uri = FileProvider.getUriForFile(this@BackupActivity, "$packageName.fileprovider", dbFile)
 
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "application/octet-stream"
-                    putExtra(Intent.EXTRA_STREAM, uri)
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/octet-stream"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(Intent.createChooser(intent, "Simpan Cadangan Database"))
+                    } else {
+                        Toast.makeText(this@BackupActivity, "Database masih kosong!", Toast.LENGTH_SHORT).show()
+                    }
                 }
-                startActivity(Intent.createChooser(intent, "Simpan Cadangan Database"))
-            } else {
-                Toast.makeText(this, "Database tidak ditemukan", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@BackupActivity, "Gagal backup: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "Gagal backup: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 
-    // --- FUNGSI RESTORE ---
     private val restoreLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
@@ -75,26 +82,46 @@ class BackupActivity : AppCompatActivity() {
     }
 
     private fun restoreDatabase(sourceUri: Uri) {
-        try {
-            // Tutup koneksi database sebelum menimpa
-            AppDatabase.getInstance(this).close()
+        lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                // 1. Tutup database
+                AppDatabase.getInstance(this@BackupActivity).close()
 
-            val dbFile = getDatabasePath(dbName)
-            contentResolver.openInputStream(sourceUri)?.use { input ->
-                FileOutputStream(dbFile).use { output ->
-                    input.copyTo(output)
+                val dbFile = getDatabasePath(dbName)
+                val dbWal = File(dbFile.path + "-wal")
+                val dbShm = File(dbFile.path + "-shm")
+
+                // 2. Hapus file database saat ini dan file sisa WAL/SHM
+                if (dbFile.exists()) dbFile.delete()
+                if (dbWal.exists()) dbWal.delete()
+                if (dbShm.exists()) dbShm.delete()
+
+                // 3. Pastikan direktori database ada
+                dbFile.parentFile?.mkdirs()
+
+                // 4. Copy file dari backup ke lokasi database internal
+                contentResolver.openInputStream(sourceUri)?.use { input ->
+                    FileOutputStream(dbFile).use { output ->
+                        input.copyTo(output)
+                    }
+                }
+                
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@BackupActivity, "Restore Berhasil! Aplikasi akan dimulai ulang.", Toast.LENGTH_LONG).show()
+                    
+                    // 5. Restart aplikasi
+                    val intent = Intent(this@BackupActivity, MainActivity::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    startActivity(intent)
+                    Runtime.getRuntime().exit(0)
+                }
+                
+            } catch (e: Exception) {
+                e.printStackTrace()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(this@BackupActivity, "Gagal restore: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
-            
-            Toast.makeText(this, "Restore Berhasil! Silakan buka ulang aplikasi.", Toast.LENGTH_LONG).show()
-            
-            // Restart aplikasi agar database baru ter-load
-            finishAffinity()
-            startActivity(Intent(this, MainActivity::class.java))
-            
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Toast.makeText(this, "Gagal restore: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }

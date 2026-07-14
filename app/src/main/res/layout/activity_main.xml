@@ -12,25 +12,36 @@
         android:background="#16A34A"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Logo Aplikasi -->
+    <ImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="40dp"
+        android:src="@drawable/app_logo"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <TextView
         android:id="@+id/tvAppName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Kasir Sembako"
         android:textColor="#FFFFFF"
-        android:textSize="32sp"
+        android:textSize="24sp"
         android:textStyle="bold"
-        android:layout_marginTop="80dp"
+        android:layout_marginTop="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@+id/ivLogo" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Kelola tokomu lebih mudah &amp; cepat"
         android:textColor="#E2E8F0"
-        android:textSize="14sp"
+        android:textSize="12sp"
         app:layout_constraintEnd_toEndOf="@+id/tvAppName"
         app:layout_constraintStart_toStartOf="@+id/tvAppName"
         app:layout_constraintTop_toBottomOf="@+id/tvAppName" />
@@ -39,7 +50,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="-60dp"
+        android:layout_marginTop="-40dp"
         app:cardCornerRadius="24dp"
         app:cardElevation="8dp"
         app:layout_constraintTop_toBottomOf="@+id/viewHeader">

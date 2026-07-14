@@ -1,5 +1,6 @@
 package com.example.kasirsembako
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -216,7 +217,7 @@ class KasirActivity : AppCompatActivity() {
         }
         cartAdapter.notifyDataSetChanged()
         updateSubtotal()
-        updateEmptyState() // <-- INI YANG TADI TERLEWAT
+        updateEmptyState()
         hideSearchResults()
         edtSearchProduct.text?.clear()
     }
@@ -338,6 +339,13 @@ class KasirActivity : AppCompatActivity() {
     }
 
     private fun generateReceiptPdf(transaction: TransactionEntity, items: List<CartItem>) {
+        // Ambil data toko dari SharedPreferences
+        val prefs = getSharedPreferences("StorePrefs", Context.MODE_PRIVATE)
+        val storeName = prefs.getString("name", "TOKO SEMBAKO KITA") ?: "TOKO SEMBAKO KITA"
+        val storeAddress = prefs.getString("address", "Jl. Raya Sembako No. 123") ?: ""
+        val storePhone = prefs.getString("phone", "") ?: ""
+        val storeFooter = prefs.getString("footer", "--- TERIMA KASIH ---") ?: "--- TERIMA KASIH ---"
+
         val pdfDocument = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(300, 600, 1).create()
         val page = pdfDocument.startPage(pageInfo)
@@ -345,17 +353,28 @@ class KasirActivity : AppCompatActivity() {
         val paint = Paint()
         val titlePaint = Paint()
         var yPos = 40f
+        
         titlePaint.textAlign = Paint.Align.CENTER
         titlePaint.textSize = 14f
         titlePaint.isFakeBoldText = true
-        canvas.drawText("TOKO SEMBAKO KITA", 150f, yPos, titlePaint)
-        yPos += 20f
-        paint.textSize = 9f
+        canvas.drawText(storeName.uppercase(), 150f, yPos, titlePaint)
+        
+        yPos += 18f
+        paint.textSize = 8f
         paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("Jl. Raya Sembako No. 123", 150f, yPos, paint)
-        yPos += 15f
+        if (storeAddress.isNotEmpty()) {
+            canvas.drawText(storeAddress, 150f, yPos, paint)
+            yPos += 12f
+        }
+        if (storePhone.isNotEmpty()) {
+            canvas.drawText("WA: $storePhone", 150f, yPos, paint)
+            yPos += 12f
+        }
+        
+        yPos += 5f
         canvas.drawLine(20f, yPos, 280f, yPos, paint)
         yPos += 20f
+        
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("No: ${transaction.transactionCode}", 20f, yPos, paint)
         yPos += 15f
@@ -364,6 +383,7 @@ class KasirActivity : AppCompatActivity() {
         yPos += 15f
         canvas.drawLine(20f, yPos, 280f, yPos, paint)
         yPos += 20f
+        
         items.forEach { item ->
             paint.isFakeBoldText = true
             canvas.drawText(item.productName, 20f, yPos, paint)
@@ -377,6 +397,7 @@ class KasirActivity : AppCompatActivity() {
             paint.textAlign = Paint.Align.LEFT
             yPos += 15f
         }
+        
         canvas.drawLine(20f, yPos, 280f, yPos, paint)
         val formatter = NumberFormat.getNumberInstance(Locale("id", "ID"))
         yPos += 20f
@@ -384,20 +405,24 @@ class KasirActivity : AppCompatActivity() {
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(transaction.total)}", 280f, yPos, paint)
         yPos += 15f
+        
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("Bayar:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(transaction.payment)}", 280f, yPos, paint)
         yPos += 15f
+        
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("Kembalian:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(if(transaction.payment > transaction.total) transaction.payment - transaction.total else 0.0)}", 280f, yPos, paint)
-        yPos += 30f
+        
+        yPos += 35f
         paint.textAlign = Paint.Align.CENTER
-        paint.textSize = 10f
+        paint.textSize = 9f
         paint.isFakeBoldText = true
-        canvas.drawText("--- TERIMA KASIH ---", 150f, yPos, paint)
+        canvas.drawText(storeFooter, 150f, yPos, paint)
+
         pdfDocument.finishPage(page)
         val file = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Struk_${transaction.transactionCode}.pdf")
         try {

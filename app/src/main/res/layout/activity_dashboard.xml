@@ -39,46 +39,34 @@
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnProfile"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_alignParentEnd="true"
                 app:cardCornerRadius="24dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="1dp"
-                app:strokeColor="#E2E8F0">
+                app:cardElevation="2dp">
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:padding="10dp"
                     android:src="@android:drawable/ic_menu_myplaces"
-                    app:tint="#64748B"
-                    android:contentDescription="Profile" />
+                    app:tint="#16A34A" />
             </com.google.android.material.card.MaterialCardView>
         </RelativeLayout>
 
         <!-- Stats Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ringkasan Hari Ini"
-            android:textStyle="bold"
-            android:textColor="#475569"
-            android:layout_marginBottom="12dp" />
-
         <androidx.gridlayout.widget.GridLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:columnCount="2"
-            app:alignmentMode="alignMargins"
-            app:columnOrderPreserved="false">
+            app:alignmentMode="alignMargins">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="16dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -87,19 +75,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Transaksi"
-                        android:textSize="11sp"
+                        android:text="TRANSAKSI"
+                        android:textSize="10sp"
                         android:textColor="#94A3B8"
-                        android:textAllCaps="true"
                         android:textStyle="bold" />
                     <TextView
                         android:id="@+id/tvStatTransaksi"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0"
-                        android:textSize="20sp"
-                        android:textStyle="bold"
-                        android:textColor="#1E293B" />
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -108,8 +94,7 @@
                 android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:layout_margin="4dp"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp">
+                app:cardCornerRadius="16dp">
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -118,17 +103,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Omzet"
-                        android:textSize="11sp"
+                        android:text="OMZET"
+                        android:textSize="10sp"
                         android:textColor="#94A3B8"
-                        android:textAllCaps="true"
                         android:textStyle="bold" />
                     <TextView
                         android:id="@+id/tvStatOmzet"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rp 0"
-                        android:textSize="20sp"
+                        android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#3B82F6" />
                 </LinearLayout>
@@ -140,7 +124,6 @@
                 app:layout_columnWeight="1"
                 android:layout_margin="4dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
                 app:cardBackgroundColor="#F0FDF4">
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -150,17 +133,16 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Keuntungan"
-                        android:textSize="11sp"
+                        android:text="LABA"
+                        android:textSize="10sp"
                         android:textColor="#166534"
-                        android:textAllCaps="true"
                         android:textStyle="bold" />
                     <TextView
                         android:id="@+id/tvStatKeuntungan"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Rp 0"
-                        android:textSize="20sp"
+                        android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#15803D" />
                 </LinearLayout>
@@ -173,7 +155,6 @@
                 app:layout_columnWeight="1"
                 android:layout_margin="4dp"
                 app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
                 app:cardBackgroundColor="#FEF2F2">
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -183,25 +164,23 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Stok Menipis"
-                        android:textSize="11sp"
+                        android:text="STOK TIPIS"
+                        android:textSize="10sp"
                         android:textColor="#991B1B"
-                        android:textAllCaps="true"
                         android:textStyle="bold" />
                     <TextView
                         android:id="@+id/tvStatStokMenipis"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="0 Produk"
-                        android:textSize="20sp"
+                        android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="#B91C1C" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
         </androidx.gridlayout.widget.GridLayout>
 
-        <!-- Menu Grid -->
+        <!-- Menu Utama -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -215,21 +194,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:columnCount="4"
-            app:alignmentMode="alignMargins"
-            app:columnOrderPreserved="false">
+            app:alignmentMode="alignMargins">
 
-            <!-- Kasir -->
             <LinearLayout
                 android:id="@+id/btnKasirCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -241,8 +216,7 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_menu_agenda"
-                        app:tint="#16A34A"
-                        android:contentDescription="Kasir" />
+                        app:tint="#16A34A" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
@@ -254,18 +228,15 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Barang -->
             <LinearLayout
                 android:id="@+id/btnBarangCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -277,8 +248,7 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_input_add"
-                        app:tint="#2563EB"
-                        android:contentDescription="Barang" />
+                        app:tint="#2563EB" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
@@ -290,18 +260,47 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Stok Masuk -->
             <LinearLayout
-                android:id="@+id/btnStokMasukCard"
+                android:id="@+id/btnCategoryCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#FDF2F8">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp"
+                        android:src="@android:drawable/ic_menu_sort_alphabetically"
+                        app:tint="#DB2777" />
+                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kategori"
+                    android:layout_marginTop="8dp"
+                    android:textSize="12sp"
+                    android:textColor="#1E293B"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnStokMasukCard"
+                android:layout_width="0dp"
+                app:layout_columnWeight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -313,104 +312,27 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_menu_upload"
-                        app:tint="#DB2777"
-                        android:contentDescription="Stok Masuk" />
+                        app:tint="#9D174D" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Stok Masuk"
-                    android:layout_marginTop="8dp"
-                    android:textSize="12sp"
-                    android:textColor="#1E293B"
-                    android:textStyle="bold"
-                    android:textAlignment="center" />
-            </LinearLayout>
-
-            <!-- Riwayat -->
-            <LinearLayout
-                android:id="@+id/btnRiwayatCard"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:cardBackgroundColor="#FEF3C7">
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:padding="14dp"
-                        android:src="@android:drawable/ic_menu_recent_history"
-                        app:tint="#D97706"
-                        android:contentDescription="Riwayat" />
-                </com.google.android.material.card.MaterialCardView>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Riwayat"
+                    android:text="Stok"
                     android:layout_marginTop="8dp"
                     android:textSize="12sp"
                     android:textColor="#1E293B"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Laporan -->
-            <LinearLayout
-                android:id="@+id/btnKeuanganCard"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                app:layout_columnWeight="1"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp"
-                    app:cardBackgroundColor="#E0F2FE">
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:padding="14dp"
-                        android:src="@android:drawable/ic_menu_sort_by_size"
-                        app:tint="#0284C7"
-                        android:contentDescription="Laporan" />
-                </com.google.android.material.card.MaterialCardView>
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Laporan"
-                    android:layout_marginTop="8dp"
-                    android:textSize="12sp"
-                    android:textColor="#1E293B"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Supplier -->
             <LinearLayout
                 android:id="@+id/btnSupplierCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -422,8 +344,7 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_menu_myplaces"
-                        app:tint="#7C3AED"
-                        android:contentDescription="Supplier" />
+                        app:tint="#7C3AED" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
@@ -435,18 +356,79 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Hutang -->
             <LinearLayout
-                android:id="@+id/btnHutangCard"
+                android:id="@+id/btnRiwayatCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#FEF3C7">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp"
+                        android:src="@android:drawable/ic_menu_recent_history"
+                        app:tint="#D97706" />
+                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Riwayat"
+                    android:layout_marginTop="8dp"
+                    android:textSize="12sp"
+                    android:textColor="#1E293B"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnKeuanganCard"
+                android:layout_width="0dp"
+                app:layout_columnWeight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#E0F2FE">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp"
+                        android:src="@android:drawable/ic_menu_sort_by_size"
+                        app:tint="#0284C7" />
+                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Laporan"
+                    android:layout_marginTop="8dp"
+                    android:textSize="12sp"
+                    android:textColor="#1E293B"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnHutangCard"
+                android:layout_width="0dp"
+                app:layout_columnWeight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -458,8 +440,7 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_delete"
-                        app:tint="#DC2626"
-                        android:contentDescription="Hutang" />
+                        app:tint="#DC2626" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
@@ -471,18 +452,15 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Backup -->
             <LinearLayout
                 android:id="@+id/btnBackupCard"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 app:layout_columnWeight="1"
                 android:orientation="vertical"
                 android:gravity="center"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:background="?attr/selectableItemBackground">
+                android:focusable="true">
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="56dp"
                     android:layout_height="56dp"
@@ -494,13 +472,44 @@
                         android:layout_height="match_parent"
                         android:padding="14dp"
                         android:src="@android:drawable/ic_menu_save"
-                        app:tint="#475569"
-                        android:contentDescription="Backup" />
+                        app:tint="#475569" />
                 </com.google.android.material.card.MaterialCardView>
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Backup"
+                    android:layout_marginTop="8dp"
+                    android:textSize="12sp"
+                    android:textColor="#1E293B"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnSettingsCard"
+                android:layout_width="0dp"
+                app:layout_columnWeight="1"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true">
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="#F1F5F9">
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp"
+                        android:src="@android:drawable/ic_menu_preferences"
+                        app:tint="#475569" />
+                </com.google.android.material.card.MaterialCardView>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Setting"
                     android:layout_marginTop="8dp"
                     android:textSize="12sp"
                     android:textColor="#1E293B"

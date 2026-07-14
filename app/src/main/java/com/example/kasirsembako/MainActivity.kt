@@ -1,16 +1,12 @@
 package com.example.kasirsembako
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.kasirsembako.databinding.ActivityMainBinding
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 
 class MainActivity : AppCompatActivity() {
 
@@ -28,6 +24,11 @@ class MainActivity : AppCompatActivity() {
         btnLogin.setOnClickListener {
             val username = edtUsername?.text.toString().trim()
             val password = edtPassword?.text.toString().trim()
+
+            // Ambil kredensial dari SharedPreferences (Default: admin/admin)
+            val prefs = getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
+            val savedUser = prefs.getString("username", "admin")
+            val savedPass = prefs.getString("password", "admin")
 
             // Reset Errors
             tilUsername.error = null
@@ -48,7 +49,7 @@ class MainActivity : AppCompatActivity() {
             btnLogin.text = "Mohon tunggu..."
             
             Handler(Looper.getMainLooper()).postDelayed({
-                if (username == "admin" && password == "admin") {
+                if (username == savedUser && password == savedPass) {
                     val intent = Intent(this, DashboardActivity::class.java)
                     startActivity(intent)
                     finish()
@@ -57,7 +58,7 @@ class MainActivity : AppCompatActivity() {
                     btnLogin.text = "Login Sekarang"
                     tilPassword?.error = "Username atau password salah"
                 }
-            }, 1500)
+            }, 1000)
         }
     }
 }

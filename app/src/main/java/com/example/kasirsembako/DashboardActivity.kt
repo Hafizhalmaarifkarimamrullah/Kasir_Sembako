@@ -1,15 +1,15 @@
 package com.example.kasirsembako
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.example.kasirsembako.databinding.ActivityDashboardBinding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.text.NumberFormat
 import java.util.Calendar
@@ -20,16 +20,18 @@ import kotlinx.coroutines.withContext
 
 class DashboardActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityDashboardBinding
     private lateinit var db: AppDatabase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_dashboard)
+        binding = ActivityDashboardBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         db = AppDatabase.getInstance(this)
         
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
@@ -41,6 +43,13 @@ class DashboardActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadStats()
+        updateWelcomeMessage()
+    }
+
+    private fun updateWelcomeMessage() {
+        val prefs = getSharedPreferences("AppPrefs", Context.MODE_PRIVATE)
+        val username = prefs.getString("username", "Owner Toko")
+        binding.tvOwnerName.text = "$username 👋"
     }
 
     private fun loadStats() {
@@ -77,41 +86,50 @@ class DashboardActivity : AppCompatActivity() {
     private fun updateUI(count: Int, revenue: Double, profit: Double, lowStock: Int) {
         val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
         
-        findViewById<TextView>(R.id.tvStatTransaksi).text = count.toString()
-        findViewById<TextView>(R.id.tvStatOmzet).text = formatter.format(revenue)
-        findViewById<TextView>(R.id.tvStatKeuntungan).text = formatter.format(profit)
-        findViewById<TextView>(R.id.tvStatStokMenipis).text = "$lowStock Produk"
+        binding.tvStatTransaksi.text = count.toString()
+        binding.tvStatOmzet.text = formatter.format(revenue)
+        binding.tvStatKeuntungan.text = formatter.format(profit)
+        binding.tvStatStokMenipis.text = "$lowStock Produk"
         
-        findViewById<View>(R.id.cardStockAlert).visibility = if (lowStock > 0) View.VISIBLE else View.GONE
+        binding.cardStockAlert.visibility = if (lowStock > 0) View.VISIBLE else View.GONE
     }
 
     private fun setupNavigation() {
-        findViewById<View>(R.id.btnKasirCard).setOnClickListener {
+        binding.btnProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+        binding.btnSettingsCard.setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        binding.btnKasirCard.setOnClickListener {
             startActivity(Intent(this, KasirActivity::class.java))
         }
-        findViewById<View>(R.id.btnBarangCard).setOnClickListener {
+        binding.btnBarangCard.setOnClickListener {
             startActivity(Intent(this, BarangActivity::class.java))
         }
-        findViewById<View>(R.id.btnSupplierCard).setOnClickListener {
+        binding.btnCategoryCard.setOnClickListener {
+            startActivity(Intent(this, CategoryActivity::class.java))
+        }
+        binding.btnSupplierCard.setOnClickListener {
             startActivity(Intent(this, SupplierActivity::class.java))
         }
-        findViewById<View>(R.id.btnStokMasukCard).setOnClickListener {
+        binding.btnStokMasukCard.setOnClickListener {
             startActivity(Intent(this, StockPurchaseActivity::class.java))
         }
-        findViewById<View>(R.id.btnHutangCard).setOnClickListener {
+        binding.btnHutangCard.setOnClickListener {
             startActivity(Intent(this, HutangActivity::class.java))
         }
-        findViewById<View>(R.id.btnRiwayatCard).setOnClickListener {
+        binding.btnRiwayatCard.setOnClickListener {
             startActivity(Intent(this, RiwayatActivity::class.java))
         }
-        findViewById<View>(R.id.btnKeuanganCard).setOnClickListener {
+        binding.btnKeuanganCard.setOnClickListener {
             startActivity(Intent(this, KeuanganActivity::class.java))
         }
-        findViewById<View>(R.id.btnBackupCard).setOnClickListener {
+        binding.btnBackupCard.setOnClickListener {
             startActivity(Intent(this, BackupActivity::class.java))
         }
 
-        findViewById<Button>(R.id.btnLogout).setOnClickListener {
+        binding.btnLogout.setOnClickListener {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Keluar Aplikasi")
                 .setMessage("Apakah Anda yakin ingin keluar?")

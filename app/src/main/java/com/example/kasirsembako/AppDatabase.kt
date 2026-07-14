@@ -12,8 +12,9 @@ import androidx.room.RoomDatabase
     Supplier::class, 
     StockPurchase::class, 
     StockPurchaseItem::class,
-    Debt::class
-], version = 6)
+    Debt::class,
+    Category::class
+], version = 7)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
     abstract fun transactionDao(): TransactionDao
@@ -21,6 +22,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun supplierDao(): SupplierDao
     abstract fun stockPurchaseDao(): StockPurchaseDao
     abstract fun debtDao(): DebtDao
+    abstract fun categoryDao(): CategoryDao
 
     companion object {
         @Volatile
@@ -36,6 +38,13 @@ abstract class AppDatabase : RoomDatabase() {
                 INSTANCE = instance
                 instance
             }
+        }
+
+        fun destroyInstance() {
+            if (INSTANCE?.isOpen == true) {
+                INSTANCE?.close()
+            }
+            INSTANCE = null
         }
     }
 }

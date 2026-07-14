@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
@@ -20,6 +21,9 @@ import java.io.File
 import java.io.FileOutputStream
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class AddEditBarangActivity : AppCompatActivity() {
 
@@ -39,11 +43,7 @@ class AddEditBarangActivity : AppCompatActivity() {
     private var currentImagePath: String? = null
     private var selectedImageUri: Uri? = null
     private lateinit var viewModel: ProductViewModel
-
-    private val categories = arrayOf(
-        "Beras", "Minyak Goreng", "Gula & Garam", "Susu & Telur", 
-        "Mie Instan", "Bumbu Dapur", "Sabun & Deterjen", "Minuman", "Camilan", "Umum"
-    )
+    private lateinit var db: AppDatabase
 
     private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         uri?.let {
@@ -57,10 +57,11 @@ class AddEditBarangActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_edit_barang)
 
+        db = AppDatabase.getInstance(this)
         viewModel = ViewModelProvider(this).get(ProductViewModel::class.java)
 
         initViews()
-        setupCategoryDropdown()
+        loadCategoriesIntoDropdown()
         setupListeners()
 
         val id = intent.getIntExtra("PRODUCT_ID", -1)
@@ -109,9 +110,17 @@ class AddEditBarangActivity : AppCompatActivity() {
         ivProductPreview = findViewById(R.id.ivProductPreview)
     }
 
-    private fun setupCategoryDropdown() {
-        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, categories)
-        edtCategory.setAdapter(adapter)
+    private fun loadCategoriesIntoDropdown() {
+        lifecycleScope.launch {
+            val list = withContext(Dispatchers.IO) {
+                db.categoryDao().getAll().map { it.name }.toMutableList()
+            }
+            if (list.isEmpty()) {
+                list.add("Umum")
+            }
+            val adapter = ArrayAdapter(this@AddEditBarangActivity, android.R.layout.simple_dropdown_item_1line, list)
+            edtCategory.setAdapter(adapter)
+        }
     }
 
     private fun setupListeners() {

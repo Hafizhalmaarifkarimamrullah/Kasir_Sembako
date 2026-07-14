@@ -12,6 +12,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KasirSembako">
         <activity
+            android:name=".CategoryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
+        <activity
             android:name=".DetailStockPurchaseActivity"
             android:exported="false" />
         <activity

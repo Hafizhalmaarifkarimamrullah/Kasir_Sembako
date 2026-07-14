@@ -45,8 +45,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:scaleType="centerCrop"
-                    android:src="@android:drawable/ic_menu_camera"
-                    app:tint="#A0AEC0" />
+                    android:src="@android:drawable/ic_menu_camera" />
 
                 <View
                     android:layout_width="match_parent"
