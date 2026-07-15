@@ -1,22 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Brand colors -->
-    <color name="primary">#0B6E4F</color>
+    <color name="primary">#10B981</color> <!-- Emerald 500 -->
+    <color name="primaryVariant">#059669</color> <!-- Emerald 600 -->
     <color name="onPrimary">#FFFFFF</color>
-    <color name="primaryVariant">#08593E</color>
-    <color name="secondary">#0284C7</color>
+
+    <color name="secondary">#059669</color> <!-- Emerald 600 -->
     <color name="onSecondary">#FFFFFF</color>
+
+    <!-- Dashboard Accents -->
+    <color name="bg_blue">#EFF6FF</color>
+    <color name="bg_green">#ECFDF5</color>
+    <color name="bg_red">#FEF2F2</color>
+    <color name="bg_amber">#FFFBEB</color>
+
+    <color name="text_blue">#1D4ED8</color>
+    <color name="text_green">#047857</color>
+    <color name="text_red">#B91C1C</color>
+    <color name="text_amber">#B45309</color>
 
     <!-- Surface / background -->
     <color name="background">#F8FAFC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="onSurface">#1E293B</color>
+    <color name="onSurface">#0F172A</color>
 
-    <!-- Alerts / accents -->
-    <color name="error">#DC2626</color>
-    <color name="success">#16A34A</color>
-
-    <!-- Utility colors -->
+    <color name="error">#EF4444</color>
+    <color name="success">#10B981</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="muted">#94A3B8</color>

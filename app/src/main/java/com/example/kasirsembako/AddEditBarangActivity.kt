@@ -1,20 +1,26 @@
 package com.example.kasirsembako
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.TextInputEditText
 import java.io.File
@@ -28,10 +34,11 @@ import kotlinx.coroutines.withContext
 class AddEditBarangActivity : AppCompatActivity() {
 
     private lateinit var edtProductCode: TextInputEditText
+    private lateinit var btnScanCode: Button
     private lateinit var edtProductName: TextInputEditText
     private lateinit var edtCategory: AutoCompleteTextView
     private lateinit var edtStock: TextInputEditText
-    private lateinit var edtUnit: TextInputEditText
+    private lateinit var edtUnit: AutoCompleteTextView
     private lateinit var edtCostPrice: TextInputEditText
     private lateinit var edtSellingPrice: TextInputEditText
     private lateinit var tvProfit: TextView
@@ -42,6 +49,7 @@ class AddEditBarangActivity : AppCompatActivity() {
     private var editingProductId: Int? = null
     private var currentImagePath: String? = null
     private var selectedImageUri: Uri? = null
+    private var photoUri: Uri? = null
     private lateinit var viewModel: ProductViewModel
     private lateinit var db: AppDatabase
 
@@ -50,6 +58,25 @@ class AddEditBarangActivity : AppCompatActivity() {
             selectedImageUri = it
             ivProductPreview.clearColorFilter()
             Glide.with(this).load(it).into(ivProductPreview)
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        if (success) {
+            photoUri?.let { uri ->
+                selectedImageUri = uri
+                ivProductPreview.clearColorFilter()
+                Glide.with(this).load(uri).into(ivProductPreview)
+            }
+        }
+    }
+
+    private val scanLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val code = result.data?.getStringExtra("SCAN_RESULT")
+            code?.let {
+                edtProductCode.setText(it)
+            }
         }
     }
 
@@ -62,6 +89,7 @@ class AddEditBarangActivity : AppCompatActivity() {
 
         initViews()
         loadCategoriesIntoDropdown()
+        setupUnitDropdown()
         setupListeners()
 
         val id = intent.getIntExtra("PRODUCT_ID", -1)
@@ -74,7 +102,7 @@ class AddEditBarangActivity : AppCompatActivity() {
                         edtProductName.setText(product.name)
                         edtCategory.setText(product.category, false)
                         edtStock.setText(product.stock.toString())
-                        edtUnit.setText(product.unit)
+                        edtUnit.setText(product.unit, false)
                         edtCostPrice.setText(product.costPrice.toString())
                         edtSellingPrice.setText(product.sellingPrice.toString())
                         
@@ -98,6 +126,7 @@ class AddEditBarangActivity : AppCompatActivity() {
 
     private fun initViews() {
         edtProductCode = findViewById(R.id.edtProductCode)
+        btnScanCode = findViewById(R.id.btnScanCode)
         edtProductName = findViewById(R.id.edtProductName)
         edtCategory = findViewById(R.id.edtCategory)
         edtStock = findViewById(R.id.edtStock)
@@ -123,9 +152,27 @@ class AddEditBarangActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupUnitDropdown() {
+        val units = arrayOf("pcs", "KG", "Gram", "Kardus", "Renceng", "Bungkus", "Liter", "Botol", "Box", "Pack")
+        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, units)
+        edtUnit.setAdapter(adapter)
+        
+        // Memunculkan dropdown saat kolom diklik atau fokus
+        edtUnit.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) edtUnit.showDropDown()
+        }
+        edtUnit.setOnClickListener {
+            edtUnit.showDropDown()
+        }
+    }
+
     private fun setupListeners() {
         cardPhoto.setOnClickListener {
-            pickImageLauncher.launch("image/*")
+            showImageSourceDialog()
+        }
+
+        btnScanCode.setOnClickListener {
+            scanLauncher.launch(Intent(this, ScannerActivity::class.java))
         }
 
         val priceWatcher = object : TextWatcher {
@@ -164,6 +211,32 @@ class AddEditBarangActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    private fun showImageSourceDialog() {
+        val dialog = BottomSheetDialog(this, R.style.BottomSheetDialogTheme)
+        val view = layoutInflater.inflate(R.layout.layout_dialog_select_image, null)
+        
+        view.findViewById<LinearLayout>(R.id.btnGallery).setOnClickListener {
+            pickImageLauncher.launch("image/*")
+            dialog.dismiss()
+        }
+        
+        view.findViewById<LinearLayout>(R.id.btnCamera).setOnClickListener {
+            photoUri = createImageFileUri()
+            photoUri?.let { takePictureLauncher.launch(it) }
+            dialog.dismiss()
+        }
+        
+        dialog.setContentView(view)
+        dialog.show()
+    }
+
+    private fun createImageFileUri(): Uri {
+        val timeStamp = System.currentTimeMillis()
+        val storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES)
+        val file = File.createTempFile("PROD_${timeStamp}_", ".jpg", storageDir)
+        return FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
     }
 
     private fun copyUriToInternalStorage(uri: Uri): String? {

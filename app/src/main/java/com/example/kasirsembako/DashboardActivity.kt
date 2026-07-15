@@ -1,9 +1,11 @@
 package com.example.kasirsembako
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -38,12 +40,24 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         setupNavigation()
+        applyEntranceAnimations()
     }
 
     override fun onResume() {
         super.onResume()
         loadStats()
         updateWelcomeMessage()
+    }
+
+    private fun applyEntranceAnimations() {
+        // Efek halus saat pertama kali masuk
+        binding.btnKasirCard.alpha = 0f
+        binding.btnBarangCard.alpha = 0f
+        binding.btnKeuanganCard.alpha = 0f
+        
+        binding.btnKasirCard.animate().alpha(1f).setDuration(400).setStartDelay(100).start()
+        binding.btnBarangCard.animate().alpha(1f).setDuration(400).setStartDelay(200).start()
+        binding.btnKeuanganCard.animate().alpha(1f).setDuration(400).setStartDelay(300).start()
     }
 
     private fun updateWelcomeMessage() {
@@ -57,12 +71,10 @@ class DashboardActivity : AppCompatActivity() {
         calendar.set(Calendar.HOUR_OF_DAY, 0)
         calendar.set(Calendar.MINUTE, 0)
         calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND, 0)
         val startOfDay = calendar.timeInMillis
         
         calendar.set(Calendar.HOUR_OF_DAY, 23)
         calendar.set(Calendar.MINUTE, 59)
-        calendar.set(Calendar.SECOND, 59)
         val endOfDay = calendar.timeInMillis
 
         lifecycleScope.launch {
@@ -79,54 +91,52 @@ class DashboardActivity : AppCompatActivity() {
                 db.productDao().getLowStockCount(5)
             }
 
-            updateUI(transactionCount, revenue, profit, lowStockCount)
+            animateValue(0, transactionCount, { binding.tvStatTransaksi.text = "$it Transaksi Hari Ini" })
+            animateCurrencyValue(0.0, revenue, { binding.tvStatOmzet.text = it })
+            animateCurrencyValue(0.0, profit, { binding.tvStatKeuntungan.text = it })
+            
+            binding.tvStatStokMenipis.text = "$lowStockCount Barang Stok Tipis"
+            binding.cardStockAlert.visibility = if (lowStockCount > 0) View.VISIBLE else View.GONE
         }
     }
 
-    private fun updateUI(count: Int, revenue: Double, profit: Double, lowStock: Int) {
+    private fun animateValue(from: Int, to: Int, onUpdate: (Int) -> Unit) {
+        val animator = ValueAnimator.ofInt(from, to)
+        animator.duration = 800
+        animator.interpolator = DecelerateInterpolator()
+        animator.addUpdateListener { onUpdate(it.animatedValue as Int) }
+        animator.start()
+    }
+
+    private fun animateCurrencyValue(from: Double, to: Double, onUpdate: (String) -> Unit) {
         val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-        
-        binding.tvStatTransaksi.text = count.toString()
-        binding.tvStatOmzet.text = formatter.format(revenue)
-        binding.tvStatKeuntungan.text = formatter.format(profit)
-        binding.tvStatStokMenipis.text = "$lowStock Produk"
-        
-        binding.cardStockAlert.visibility = if (lowStock > 0) View.VISIBLE else View.GONE
+        val animator = ValueAnimator.ofFloat(from.toFloat(), to.toFloat())
+        animator.duration = 1000
+        animator.interpolator = DecelerateInterpolator()
+        animator.addUpdateListener { 
+            val current = (it.animatedValue as Float).toDouble()
+            onUpdate(formatter.format(current))
+        }
+        animator.start()
     }
 
     private fun setupNavigation() {
-        binding.btnProfile.setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
-        binding.btnSettingsCard.setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        binding.btnKasirCard.setOnClickListener {
-            startActivity(Intent(this, KasirActivity::class.java))
-        }
-        binding.btnBarangCard.setOnClickListener {
-            startActivity(Intent(this, BarangActivity::class.java))
-        }
-        binding.btnCategoryCard.setOnClickListener {
-            startActivity(Intent(this, CategoryActivity::class.java))
-        }
-        binding.btnSupplierCard.setOnClickListener {
-            startActivity(Intent(this, SupplierActivity::class.java))
-        }
-        binding.btnStokMasukCard.setOnClickListener {
-            startActivity(Intent(this, StockPurchaseActivity::class.java))
-        }
-        binding.btnHutangCard.setOnClickListener {
-            startActivity(Intent(this, HutangActivity::class.java))
-        }
-        binding.btnRiwayatCard.setOnClickListener {
-            startActivity(Intent(this, RiwayatActivity::class.java))
-        }
-        binding.btnKeuanganCard.setOnClickListener {
-            startActivity(Intent(this, KeuanganActivity::class.java))
-        }
-        binding.btnBackupCard.setOnClickListener {
-            startActivity(Intent(this, BackupActivity::class.java))
+        binding.btnProfile.setOnClickListener { startActivity(Intent(this, ProfileActivity::class.java)) }
+        binding.btnSettingsCard.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
+        binding.btnKasirCard.setOnClickListener { startActivity(Intent(this, KasirActivity::class.java)) }
+        binding.btnBarangCard.setOnClickListener { startActivity(Intent(this, BarangActivity::class.java)) }
+        binding.btnCategoryCard.setOnClickListener { startActivity(Intent(this, CategoryActivity::class.java)) }
+        binding.btnSupplierCard.setOnClickListener { startActivity(Intent(this, SupplierActivity::class.java)) }
+        binding.btnStokMasukCard.setOnClickListener { startActivity(Intent(this, StockPurchaseActivity::class.java)) }
+        binding.btnHutangCard.setOnClickListener { startActivity(Intent(this, HutangActivity::class.java)) }
+        binding.btnRiwayatCard.setOnClickListener { startActivity(Intent(this, RiwayatActivity::class.java)) }
+        binding.btnKeuanganCard.setOnClickListener { startActivity(Intent(this, KeuanganActivity::class.java)) }
+        binding.btnBackupCard.setOnClickListener { startActivity(Intent(this, BackupActivity::class.java)) }
+
+        binding.cardStockAlert.setOnClickListener {
+            val intent = Intent(this, BarangActivity::class.java)
+            intent.putExtra("FILTER_LOW_STOCK", true)
+            startActivity(intent)
         }
 
         binding.btnLogout.setOnClickListener {

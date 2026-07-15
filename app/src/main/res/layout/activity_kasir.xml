@@ -24,12 +24,16 @@
                 app:titleTextColor="#1E293B" />
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginBottom="16dp"
                 android:hint="Cari barang atau scan barcode..."
                 app:startIconDrawable="@android:drawable/ic_menu_search"
+                app:endIconMode="custom"
+                app:endIconDrawable="@android:drawable/ic_menu_camera"
+                app:endIconContentDescription="Scan Barcode"
                 app:boxBackgroundColor="#F1F5F9"
                 app:boxCornerRadiusTopStart="12dp"
                 app:boxCornerRadiusTopEnd="12dp"
@@ -53,7 +57,7 @@
             android:id="@+id/btnAddProduct"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="+ Tambah Barang"
+            android:text="+ Tambah Barang Manual"
             android:layout_margin="8dp"
             android:textAllCaps="false"
             app:cornerRadius="12dp" />
@@ -97,7 +101,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cari barang untuk mulai transaksi"
+                    android:text="Scan barang untuk mulai transaksi"
                     android:textColor="#94A3B8"
                     android:textSize="14sp" />
             </LinearLayout>

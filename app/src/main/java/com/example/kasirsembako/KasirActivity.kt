@@ -16,15 +16,18 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.kasirsembako.databinding.ActivityKasirBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import java.io.File
 import java.io.FileOutputStream
 import java.text.NumberFormat
@@ -37,17 +40,8 @@ import kotlinx.coroutines.withContext
 
 class KasirActivity : AppCompatActivity() {
 
-    private lateinit var rvCart: RecyclerView
-    private lateinit var tvTotalTransaction: TextView
-    private lateinit var tvChangeAmount: TextView
-    private lateinit var edtDiscount: TextInputEditText
-    private lateinit var edtPayment: TextInputEditText
-    private lateinit var edtSearchProduct: TextInputEditText
-    private lateinit var btnCheckout: Button
-    private lateinit var layoutEmptyCart: LinearLayout
+    private lateinit var binding: ActivityKasirBinding
     
-    private lateinit var cvSearchResults: CardView
-    private lateinit var rvSearchResults: RecyclerView
     private lateinit var searchAdapter: ProductSelectionAdapter
     private val searchResults = mutableListOf<Product>()
     
@@ -58,30 +52,26 @@ class KasirActivity : AppCompatActivity() {
     private lateinit var db: AppDatabase
     private lateinit var repo: TransactionRepository
 
+    private val scanLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val code = result.data?.getStringExtra("SCAN_RESULT")
+            code?.let {
+                searchProductByCode(it)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_kasir)
+        binding = ActivityKasirBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         db = AppDatabase.getInstance(applicationContext)
         repo = TransactionRepository(db)
 
-        initViews()
         setupRecyclerView()
         setupListeners()
         updateEmptyState()
-    }
-
-    private fun initViews() {
-        rvCart = findViewById(R.id.rvCart)
-        tvTotalTransaction = findViewById(R.id.tvTotalTransaction)
-        tvChangeAmount = findViewById(R.id.tvChangeAmount)
-        edtDiscount = findViewById(R.id.edtDiscount)
-        edtPayment = findViewById(R.id.edtPayment)
-        edtSearchProduct = findViewById(R.id.edtSearchProduct)
-        btnCheckout = findViewById(R.id.btnCheckout)
-        layoutEmptyCart = findViewById(R.id.layoutEmptyCart)
-        cvSearchResults = findViewById(R.id.cvSearchResults)
-        rvSearchResults = findViewById(R.id.rvSearchResults)
     }
 
     private fun setupListeners() {
@@ -114,10 +104,10 @@ class KasirActivity : AppCompatActivity() {
             }
         }
 
-        edtDiscount.addTextChangedListener(createCurrencyWatcher(edtDiscount))
-        edtPayment.addTextChangedListener(createCurrencyWatcher(edtPayment))
+        binding.edtDiscount.addTextChangedListener(createCurrencyWatcher(binding.edtDiscount))
+        binding.edtPayment.addTextChangedListener(createCurrencyWatcher(binding.edtPayment))
 
-        edtSearchProduct.addTextChangedListener(object : TextWatcher {
+        binding.edtSearchProduct.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
@@ -126,20 +116,46 @@ class KasirActivity : AppCompatActivity() {
             }
         })
 
-        btnCheckout.setOnClickListener {
+        binding.tilSearch.setEndIconOnClickListener {
+            scanLauncher.launch(Intent(this, ScannerActivity::class.java))
+        }
+
+        binding.btnCheckout.setOnClickListener {
             if (cartItems.isEmpty()) {
                 Toast.makeText(this, "Keranjang masih kosong!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             
-            val discount = getCleanValue(edtDiscount)
-            val payment = getCleanValue(edtPayment)
+            val discount = getCleanValue(binding.edtDiscount)
+            val payment = getCleanValue(binding.edtPayment)
             val totalFinal = subtotal - discount
             
             if (payment < totalFinal) {
                 showDebtOptionDialog(totalFinal, payment, discount)
             } else {
                 saveTransactionAndShowDialog(totalFinal, payment, discount)
+            }
+        }
+
+        binding.btnAddProduct.setOnClickListener {
+            Toast.makeText(this, "Gunakan fitur pencarian atau scan", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun searchProductByCode(code: String) {
+        lifecycleScope.launch {
+            val product = withContext(Dispatchers.IO) {
+                db.productDao().getByProductCode(code)
+            }
+            if (product != null) {
+                if (product.stock > 0) {
+                    addToCart(product)
+                    Toast.makeText(this@KasirActivity, "${product.name} ditambahkan", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this@KasirActivity, "Stok ${product.name} habis!", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this@KasirActivity, "Produk dengan kode $code tidak ditemukan", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -198,10 +214,10 @@ class KasirActivity : AppCompatActivity() {
         searchResults.clear()
         searchResults.addAll(products)
         searchAdapter.notifyDataSetChanged()
-        cvSearchResults.visibility = View.VISIBLE
+        binding.cvSearchResults.visibility = View.VISIBLE
     }
 
-    private fun hideSearchResults() { cvSearchResults.visibility = View.GONE }
+    private fun hideSearchResults() { binding.cvSearchResults.visibility = View.GONE }
 
     private fun addToCart(product: Product) {
         val existing = cartItems.find { it.productId == product.id }
@@ -219,7 +235,7 @@ class KasirActivity : AppCompatActivity() {
         updateSubtotal()
         updateEmptyState()
         hideSearchResults()
-        edtSearchProduct.text?.clear()
+        binding.edtSearchProduct.text?.clear()
     }
 
     private fun saveTransactionAndShowDialog(totalFinal: Double, payment: Double, discount: Double, customerName: String? = null) {
@@ -268,46 +284,52 @@ class KasirActivity : AppCompatActivity() {
         cartAdapter.notifyDataSetChanged()
         updateSubtotal()
         updateEmptyState()
-        edtPayment.text?.clear()
-        edtDiscount.text?.clear()
+        binding.edtPayment.text?.clear()
+        binding.edtDiscount.text?.clear()
     }
 
     private fun calculateTotal() {
-        val discount = getCleanValue(edtDiscount)
-        val payment = getCleanValue(edtPayment)
+        val discount = getCleanValue(binding.edtDiscount)
+        val payment = getCleanValue(binding.edtPayment)
         val totalFinal = subtotal - discount
         val change = if (payment >= totalFinal) payment - totalFinal else 0.0
         val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
-        tvTotalTransaction.text = formatter.format(totalFinal)
-        tvChangeAmount.text = formatter.format(change)
+        binding.tvTotalTransaction.text = formatter.format(totalFinal)
+        binding.tvChangeAmount.text = formatter.format(change)
     }
 
     private fun setupRecyclerView() {
-        cartAdapter = CartAdapter(cartItems, { position, newQty ->
-            lifecycleScope.launch {
-                val item = cartItems[position]
-                val product = withContext(Dispatchers.IO) { db.productDao().getById(item.productId) }
-                if (product != null && newQty <= product.stock) {
-                    item.qty = newQty
-                    item.subtotal = newQty * item.sellingPrice
-                    cartAdapter.notifyItemChanged(position)
-                    updateSubtotal()
-                } else { Toast.makeText(this@KasirActivity, "Stok tidak cukup!", Toast.LENGTH_SHORT).show() }
+        // Perbaikan instansiasi CartAdapter dengan isEditable = true (default)
+        cartAdapter = CartAdapter(
+            items = cartItems,
+            isEditable = true,
+            onQtyChanged = { position, newQty ->
+                lifecycleScope.launch {
+                    val item = cartItems[position]
+                    val product = withContext(Dispatchers.IO) { db.productDao().getById(item.productId) }
+                    if (product != null && newQty <= product.stock) {
+                        item.qty = newQty
+                        item.subtotal = newQty * item.sellingPrice
+                        cartAdapter.notifyItemChanged(position)
+                        updateSubtotal()
+                    } else { Toast.makeText(this@KasirActivity, "Stok tidak cukup!", Toast.LENGTH_SHORT).show() }
+                }
+            },
+            onRemoveClick = { position ->
+                cartItems.removeAt(position)
+                cartAdapter.notifyItemRemoved(position)
+                updateSubtotal()
+                updateEmptyState()
             }
-        }, { position ->
-            cartItems.removeAt(position)
-            cartAdapter.notifyItemRemoved(position)
-            updateSubtotal()
-            updateEmptyState()
-        })
-        rvCart.layoutManager = LinearLayoutManager(this)
-        rvCart.adapter = cartAdapter
+        )
+        binding.rvCart.layoutManager = LinearLayoutManager(this)
+        binding.rvCart.adapter = cartAdapter
         
         searchAdapter = ProductSelectionAdapter(searchResults) { product ->
             if (product.stock > 0) addToCart(product) else Toast.makeText(this, "Stok habis!", Toast.LENGTH_SHORT).show()
         }
-        rvSearchResults.layoutManager = LinearLayoutManager(this)
-        rvSearchResults.adapter = searchAdapter
+        binding.rvSearchResults.layoutManager = LinearLayoutManager(this)
+        binding.rvSearchResults.adapter = searchAdapter
     }
 
     private fun updateSubtotal() {
@@ -317,11 +339,11 @@ class KasirActivity : AppCompatActivity() {
 
     private fun updateEmptyState() {
         if (cartItems.isEmpty()) {
-            layoutEmptyCart.visibility = View.VISIBLE
-            rvCart.visibility = View.GONE
+            binding.layoutEmptyCart.visibility = View.VISIBLE
+            binding.rvCart.visibility = View.GONE
         } else {
-            layoutEmptyCart.visibility = View.GONE
-            rvCart.visibility = View.VISIBLE
+            binding.layoutEmptyCart.visibility = View.GONE
+            binding.rvCart.visibility = View.VISIBLE
         }
     }
 
@@ -339,7 +361,6 @@ class KasirActivity : AppCompatActivity() {
     }
 
     private fun generateReceiptPdf(transaction: TransactionEntity, items: List<CartItem>) {
-        // Ambil data toko dari SharedPreferences
         val prefs = getSharedPreferences("StorePrefs", Context.MODE_PRIVATE)
         val storeName = prefs.getString("name", "TOKO SEMBAKO KITA") ?: "TOKO SEMBAKO KITA"
         val storeAddress = prefs.getString("address", "Jl. Raya Sembako No. 123") ?: ""
@@ -404,14 +425,13 @@ class KasirActivity : AppCompatActivity() {
         canvas.drawText("Total Akhir:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(transaction.total)}", 280f, yPos, paint)
-        yPos += 15f
         
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("Bayar:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT
         canvas.drawText("Rp ${formatter.format(transaction.payment)}", 280f, yPos, paint)
-        yPos += 15f
         
+        yPos += 15f
         paint.textAlign = Paint.Align.LEFT
         canvas.drawText("Kembalian:", 20f, yPos, paint)
         paint.textAlign = Paint.Align.RIGHT

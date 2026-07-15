@@ -1,5 +1,6 @@
 package com.example.kasirsembako
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
@@ -8,6 +9,7 @@ import android.widget.Button
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,6 +23,7 @@ class AddStockPurchaseActivity : AppCompatActivity() {
     private lateinit var viewModel: StockPurchaseViewModel
     private lateinit var spinnerSupplier: Spinner
     private lateinit var spinnerProduct: Spinner
+    private lateinit var btnScanProduct: Button
     private lateinit var edtQty: TextInputEditText
     private lateinit var edtPurchasePrice: TextInputEditText
     private lateinit var btnAddItem: Button
@@ -34,6 +37,21 @@ class AddStockPurchaseActivity : AppCompatActivity() {
     private var supplierList = listOf<Supplier>()
     private var productList = listOf<Product>()
     private var selectedProduct: Product? = null
+
+    private val scanLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val code = result.data?.getStringExtra("SCAN_RESULT")
+            code?.let { scannedCode ->
+                val index = productList.indexOfFirst { it.productCode == scannedCode }
+                if (index != -1) {
+                    spinnerProduct.setSelection(index + 1)
+                    Toast.makeText(this, "Barang ditemukan: ${productList[index].name}", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Barang dengan kode $scannedCode tidak ditemukan", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +71,7 @@ class AddStockPurchaseActivity : AppCompatActivity() {
     private fun initViews() {
         spinnerSupplier = findViewById(R.id.spinnerSupplier)
         spinnerProduct = findViewById(R.id.spinnerProduct)
+        btnScanProduct = findViewById(R.id.btnScanProduct)
         edtQty = findViewById(R.id.edtQty)
         edtPurchasePrice = findViewById(R.id.edtPurchasePrice)
         btnAddItem = findViewById(R.id.btnAddItem)
@@ -100,6 +119,10 @@ class AddStockPurchaseActivity : AppCompatActivity() {
                 }
             }
             override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        btnScanProduct.setOnClickListener {
+            scanLauncher.launch(Intent(this, ScannerActivity::class.java))
         }
 
         btnAddItem.setOnClickListener {

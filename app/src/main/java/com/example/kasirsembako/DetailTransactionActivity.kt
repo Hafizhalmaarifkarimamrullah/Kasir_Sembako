@@ -34,6 +34,7 @@ class DetailTransactionActivity : AppCompatActivity() {
     private lateinit var viewModel: TransactionViewModel
     private var trxId: Long = -1L
     private var currentTransaction: TransactionWithItems? = null
+    private var itemsWithImages: List<TransactionItemWithImage> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,8 +61,13 @@ class DetailTransactionActivity : AppCompatActivity() {
 
     private fun setupRecyclerView() {
         rvItems = findViewById(R.id.rvTransactionItems)
-        // Gunakan adapter yang sama dengan keranjang, tapi disable fungsi edit qty
-        adapter = CartAdapter(mutableListOf(), { _, _ -> }, { _ -> })
+        // Gunakan Named Arguments agar tidak salah urutan parameter
+        adapter = CartAdapter(
+            items = mutableListOf(),
+            isEditable = false,
+            onQtyChanged = { _, _ -> },
+            onRemoveClick = { _ -> }
+        )
         rvItems.layoutManager = LinearLayoutManager(this)
         rvItems.adapter = adapter
     }
@@ -73,16 +79,16 @@ class DetailTransactionActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnPrintAgain).setOnClickListener {
             currentTransaction?.let { 
-                generateReceiptPdf(it.transaction, it.items.map { item ->
+                generateReceiptPdf(it.transaction, itemsWithImages.map { itemWithImg ->
                     CartItem(
-                        productId = item.productId,
-                        productCode = item.productCode,
-                        productName = item.productName,
-                        imagePath = null,
-                        qty = item.qty,
-                        sellingPrice = item.price,
-                        costPrice = item.costPrice,
-                        subtotal = item.subtotal
+                        productId = itemWithImg.item.productId,
+                        productCode = itemWithImg.item.productCode,
+                        productName = itemWithImg.item.productName,
+                        imagePath = itemWithImg.imagePath,
+                        qty = itemWithImg.item.qty,
+                        sellingPrice = itemWithImg.item.price,
+                        costPrice = itemWithImg.item.costPrice,
+                        subtotal = itemWithImg.item.subtotal
                     )
                 })
             }
@@ -121,6 +127,9 @@ class DetailTransactionActivity : AppCompatActivity() {
                 return@launch
             }
             currentTransaction = tw
+            
+            // Ambil items beserta gambarnya
+            itemsWithImages = viewModel.getItemsWithImages(trxId)
 
             val formatter = NumberFormat.getCurrencyInstance(Locale("id", "ID"))
             findViewById<TextView>(R.id.tvDetailTrxCode).text = tw.transaction.transactionCode
@@ -128,7 +137,6 @@ class DetailTransactionActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.tvDiscount).text = formatter.format(tw.transaction.discount)
             findViewById<TextView>(R.id.tvTotalFinal).text = formatter.format(tw.transaction.total)
 
-            // Update UI jika transaksi sudah di-void
             val btnVoid = findViewById<MaterialButton>(R.id.btnVoid)
             val tvStatus = findViewById<TextView>(R.id.tvDetailTrxCode) 
             
@@ -140,16 +148,16 @@ class DetailTransactionActivity : AppCompatActivity() {
                 tvStatus.setTextColor(Color.RED)
             }
 
-            val cartItems = tw.items.map {
+            val cartItems = itemsWithImages.map {
                 CartItem(
-                    productId = it.productId,
-                    productCode = it.productCode,
-                    productName = it.productName,
-                    imagePath = null,
-                    qty = it.qty,
-                    sellingPrice = it.price,
-                    costPrice = it.costPrice,
-                    subtotal = it.subtotal
+                    productId = it.item.productId,
+                    productCode = it.item.productCode,
+                    productName = it.item.productName,
+                    imagePath = it.imagePath,
+                    qty = it.item.qty,
+                    sellingPrice = it.item.price,
+                    costPrice = it.item.costPrice,
+                    subtotal = it.item.subtotal
                 )
             }
             adapter.update(cartItems)

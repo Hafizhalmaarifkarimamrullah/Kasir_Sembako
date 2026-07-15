@@ -63,6 +63,15 @@ class TransactionRepository(private val db: AppDatabase) {
 
     suspend fun getTransactionWithItems(id: Long): TransactionWithItems? = db.transactionDao().getTransactionWithItems(id)
 
+    suspend fun getItemsWithImages(transactionId: Long): List<TransactionItemWithImage> = 
+        db.transactionDao().getItemsWithImages(transactionId)
+
+    suspend fun searchTransactions(query: String, start: Long, end: Long): List<TransactionEntity> =
+        db.transactionDao().searchTransactions(query, start, end)
+
+    suspend fun searchTransactionsWithItems(query: String, start: Long, end: Long): List<TransactionWithItems> =
+        db.transactionDao().searchTransactionsWithItems(query, start, end)
+
     suspend fun getProductById(id: Int): Product? = db.productDao().getById(id)
 
     suspend fun deleteTransaction(transaction: TransactionEntity) {

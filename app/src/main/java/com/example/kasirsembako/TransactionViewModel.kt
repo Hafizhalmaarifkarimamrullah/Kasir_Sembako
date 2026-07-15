@@ -18,8 +18,23 @@ class TransactionViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun filterTransactions(query: String, start: Long, end: Long) {
+        viewModelScope.launch {
+            val filtered = repo.searchTransactions(query, start, end)
+            transactions.postValue(filtered)
+        }
+    }
+
+    suspend fun getFilteredTransactionsWithItems(query: String, start: Long, end: Long): List<TransactionWithItems> {
+        return repo.searchTransactionsWithItems(query, start, end)
+    }
+
     suspend fun getTransactionWithItems(id: Long): TransactionWithItems? {
         return repo.getTransactionWithItems(id)
+    }
+
+    suspend fun getItemsWithImages(id: Long): List<TransactionItemWithImage> {
+        return repo.getItemsWithImages(id)
     }
 
     fun voidTransaction(id: Long, onComplete: (Result<Unit>) -> Unit) {

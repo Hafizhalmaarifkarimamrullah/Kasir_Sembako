@@ -10,6 +10,9 @@ interface ProductDao {
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun getById(id: Int): Product?
 
+    @Query("SELECT * FROM products WHERE productCode = :code AND isDeleted = 0 LIMIT 1")
+    suspend fun getByProductCode(code: String): Product?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(product: Product): Long
 

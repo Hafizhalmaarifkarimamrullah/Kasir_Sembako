@@ -13,8 +13,9 @@ import java.util.Locale
 
 class CartAdapter(
     private val items: MutableList<CartItem>,
-    private val onQtyChanged: (Int, Int) -> Unit, // position, newQty
-    private val onRemoveClick: (Int) -> Unit
+    private val isEditable: Boolean = true,
+    private val onQtyChanged: (Int, Int) -> Unit = { _, _ -> },
+    private val onRemoveClick: (Int) -> Unit = { _ -> }
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
 
     class CartViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -26,6 +27,7 @@ class CartAdapter(
         val btnPlus: ImageButton = view.findViewById(R.id.btnPlus)
         val btnMinus: ImageButton = view.findViewById(R.id.btnMinus)
         val btnRemove: ImageButton = view.findViewById(R.id.btnRemove)
+        val layoutQtyControls: View = view.findViewById(R.id.layoutQtyControls)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CartViewHolder {
@@ -43,7 +45,6 @@ class CartAdapter(
         holder.tvPriceInfo.text = formatter.format(item.sellingPrice)
         holder.tvSubtotal.text = formatter.format(item.subtotal)
 
-        // Point 3: Tampilkan Foto Produk menggunakan Glide
         if (!item.imagePath.isNullOrEmpty()) {
             Glide.with(holder.itemView.context)
                 .load(item.imagePath)
@@ -54,17 +55,17 @@ class CartAdapter(
             holder.ivProductCart.setImageResource(android.R.drawable.ic_menu_gallery)
         }
 
-        holder.btnPlus.setOnClickListener {
-            onQtyChanged(position, item.qty + 1)
+        if (isEditable) {
+            holder.layoutQtyControls.visibility = View.VISIBLE
+            holder.btnRemove.visibility = View.VISIBLE
+            
+            holder.btnPlus.setOnClickListener { onQtyChanged(holder.adapterPosition, item.qty + 1) }
+            holder.btnMinus.setOnClickListener { if (item.qty > 1) onQtyChanged(holder.adapterPosition, item.qty - 1) }
+            holder.btnRemove.setOnClickListener { onRemoveClick(holder.adapterPosition) }
+        } else {
+            holder.layoutQtyControls.visibility = View.GONE
+            holder.btnRemove.visibility = View.GONE
         }
-
-        holder.btnMinus.setOnClickListener {
-            if (item.qty > 1) {
-                onQtyChanged(position, item.qty - 1)
-            }
-        }
-
-        holder.btnRemove.setOnClickListener { onRemoveClick(position) }
     }
 
     override fun getItemCount() = items.size

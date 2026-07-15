@@ -19,6 +19,14 @@
 
     <style name="Theme.KasirSembako" parent="Base.Theme.KasirSembako" />
 
+    <style name="BottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetStyle</item>
+    </style>
+
+    <style name="BottomSheetStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
     <!-- Perbaikan Style Rounded Image -->
     <style name="ShapeAppearance_App_Rounded" parent="">
         <item name="cornerFamily">rounded</item>
