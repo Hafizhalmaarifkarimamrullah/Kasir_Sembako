@@ -17,9 +17,10 @@
         android:padding="8dp"
         android:gravity="center_vertical">
 
+        <!-- Foto Produk -->
         <com.google.android.material.card.MaterialCardView
-            android:layout_width="50dp"
-            android:layout_height="50dp"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
             app:cardCornerRadius="8dp"
             app:cardElevation="0dp">
             <ImageView
@@ -27,89 +28,106 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@android:drawable/ic_menu_gallery" />
+                android:src="@android:drawable/ic_menu_gallery"
+                android:contentDescription="@string/nama_barang" />
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Informasi Nama dan Harga Satuan -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="12dp">
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="8dp">
 
             <TextView
                 android:id="@+id/tvProductName"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Nama Barang"
+                android:text="@string/nama_barang"
                 android:textColor="#1E293B"
                 android:textStyle="bold"
-                android:textSize="14sp" />
+                android:textSize="14sp"
+                android:maxLines="2"
+                android:ellipsize="end" />
 
             <TextView
                 android:id="@+id/tvPriceInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/rp_0"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <!-- Kelompok Kontrol Qty dan Subtotal -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="end">
+
+            <LinearLayout
+                android:id="@+id/layoutQtyControls"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Rp 10.000"
-                android:textColor="#64748B"
-                android:textSize="12sp" />
-        </LinearLayout>
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="#F8FAFC"
+                android:padding="2dp">
 
-        <!-- Qty Controls -->
-        <LinearLayout
-            android:id="@+id/layoutQtyControls"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:background="#F8FAFC"
-            android:padding="4dp"
-            android:layout_marginEnd="8dp">
+                <ImageButton
+                    android:id="@+id/btnMinus"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@android:drawable/ic_menu_revert"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="#64748B"
+                    android:contentDescription="@null" />
 
-            <ImageButton
-                android:id="@+id/btnMinus"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@android:drawable/ic_menu_revert"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                app:tint="#64748B" />
+                <TextView
+                    android:id="@+id/tvQty"
+                    android:layout_width="28dp"
+                    android:layout_height="wrap_content"
+                    android:text="1"
+                    android:textAlignment="center"
+                    android:textStyle="bold"
+                    android:textColor="#1E293B"
+                    android:textSize="13sp" />
+
+                <ImageButton
+                    android:id="@+id/btnPlus"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@android:drawable/ic_input_add"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="#16A34A"
+                    android:contentDescription="@null" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/tvQty"
-                android:layout_width="32dp"
+                android:id="@+id/tvSubtotal"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1"
-                android:textAlignment="center"
+                android:text="@string/rp_0"
+                android:textColor="#16A34A"
                 android:textStyle="bold"
-                android:textColor="#1E293B" />
-
-            <ImageButton
-                android:id="@+id/btnPlus"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@android:drawable/ic_input_add"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                app:tint="#16A34A" />
+                android:textSize="13sp"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvSubtotal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Rp 10.000"
-            android:textColor="#16A34A"
-            android:textStyle="bold"
-            android:textSize="14sp" />
 
         <ImageButton
             android:id="@+id/btnRemove"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@android:drawable/ic_menu_delete"
             app:tint="#EF4444"
-            android:contentDescription="Hapus" />
+            android:contentDescription="@string/hapus" />
 
     </LinearLayout>
 

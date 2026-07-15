@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
-        android:text="Pilih Sumber Foto"
+        android:text="@string/pilih_sumber_foto"
         android:textColor="#1E293B"
         android:textSize="18sp"
         android:textStyle="bold" />
@@ -53,7 +53,7 @@
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="Galeri"
+                    android:contentDescription="@string/galeri"
                     android:padding="18dp"
                     android:src="@android:drawable/ic_menu_gallery"
                     app:tint="#1D4ED8" />
@@ -63,7 +63,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Galeri"
+                android:text="@string/galeri"
                 android:textColor="#475569"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -93,7 +93,7 @@
                 <ImageView
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:contentDescription="Kamera"
+                    android:contentDescription="@string/kamera"
                     android:padding="18dp"
                     android:src="@android:drawable/ic_menu_camera"
                     app:tint="#059669" />
@@ -103,7 +103,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Kamera"
+                android:text="@string/kamera"
                 android:textColor="#475569"
                 android:textSize="14sp"
                 android:textStyle="bold" />

@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">KasirSembako</string>
+    <string name="pilih_sumber_foto">Pilih Sumber Foto</string>
+    <string name="galeri">Galeri</string>
+    <string name="kamera">Kamera</string>
+    <string name="hapus">Hapus</string>
+    <string name="rp_0">Rp 0</string>
+    <string name="nama_barang">Nama Barang</string>
+    <string name="transaksi_hari_ini">Transaksi Hari Ini</string>
+    <string name="barang_stok_tipis">Barang Stok Tipis</string>
 </resources>
